@@ -159,6 +159,11 @@ const CONTRACTS = {
   tokens: "0xe06f06a4128373ecc5444881a6a26fc18723487a",
   addons: "0x2da5094f8c6cd42f5b3b24803f998a28b40a398f"
 };
+// Itens sem nenhum stack/listagem ativa na API (nunca negociados on-chain), então a API nunca retorna
+// imagem pra eles. Imagem real confirmada manualmente para estes casos conhecidos.
+const FALLBACK_IMAGES = {
+  "nft_h22_small_bug3": "https://nft-tokens.habbo.com/collectibles/addons/images/bug.png"
+};
 const LIVE_CACHE_KEY = "shnft_live_cache_v1";
 const LIVE_CACHE_TTL_MS = 10 * 60 * 1000;
 const LIVE_REFRESH_MS = 5 * 60 * 1000;
@@ -265,6 +270,9 @@ async function loadCatalog(){
     const data = await res.json();
     META = {generated_at:data.generated_at, eth_usd:data.eth_usd, brl_per_usd:data.brl_per_usd};
     CATALOG = data.items;
+    for (const item of CATALOG){
+      if (!item.img && FALLBACK_IMAGES[item.code]) item.img = FALLBACK_IMAGES[item.code];
+    }
   }catch(e){
     document.getElementById('grid').innerHTML = '<div class="empty">Não foi possível carregar o catálogo.</div>';
     return;

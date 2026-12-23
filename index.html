@@ -35,7 +35,8 @@
   .card:hover{transform:translateY(-3px);border-color:var(--accent)}
   .card .imgwrap{aspect-ratio:1;background:radial-gradient(circle at 50% 30%,#232b4a,#0e1326 70%);display:flex;align-items:center;justify-content:center;position:relative;padding:8px}
   .card img{max-width:95%;max-height:95%;object-fit:contain}
-  .rarity-tag{position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.4px}
+  .rarity-tag{position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.4px;background:rgba(8,11,20,.82);box-shadow:0 2px 6px rgba(0,0,0,.35);border-width:1px;border-style:solid}
+  .sort-select{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:7px 12px;font-size:13px;color:var(--text);cursor:pointer}
   .card .info{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1}
   .card .name{font-size:14px;font-weight:600;line-height:1.3;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
   .price-row{display:flex;align-items:baseline;min-height:20px;margin-top:auto}
@@ -101,16 +102,22 @@
   <div class="toolbar" id="categoryFilters">
     <div class="chip active" data-c="all">Todos</div>
     <div class="chip" data-c="furni">Furni</div>
-    <div class="chip" data-c="clothes">Roupas</div>
+    <div class="chip" data-c="clothes">Clothes</div>
     <div class="chip" data-c="pets">Pets</div>
     <div class="chip" data-c="tokens">Tokens</div>
     <div class="chip" data-c="addons">Add-ons</div>
+    <select id="sortSelect" class="sort-select">
+      <option value="newest">Mais novo → mais velho</option>
+      <option value="oldest">Mais velho → mais novo</option>
+      <option value="price_asc">Mais barato → mais caro</option>
+      <option value="price_desc">Mais caro → mais barato</option>
+    </select>
     <div class="stats" id="statsLine"></div>
   </div>
   <div class="grid" id="grid"></div>
 </main>
 
-<footer id="footerNote">Catálogo de itens reais do Habbo NFT Market (Immutable zkEVM) — Furni, Roupas, Pets, Tokens e Add-ons. Preços convertidos de ETH para reais por uma taxa fixa. Ordenado na mesma sequência de exibição do site original.</footer>
+<footer id="footerNote">Catálogo de itens reais do Habbo NFT Market (Immutable zkEVM) — Furni, Clothes, Pets, Tokens e Add-ons. Preços convertidos de ETH para reais por uma taxa fixa. Ordenado na mesma sequência de exibição do site original.</footer>
 
 <div class="scrim" id="scrim"></div>
 
@@ -135,11 +142,11 @@
 <script type="module">
 const WHATSAPP_NUMBER = "5561991902826";
 const CAT_COLORS = {furni:"var(--cat-furni)",clothes:"var(--cat-clothes)",pets:"var(--cat-pets)",tokens:"var(--cat-tokens)",addons:"var(--cat-addons)"};
-const CAT_LABELS = {furni:"Furni",clothes:"Roupas",pets:"Pet",tokens:"Token",addons:"Add-on"};
+const CAT_LABELS = {furni:"Furni",clothes:"Clothes",pets:"Pet",tokens:"Token",addons:"Add-on"};
 
 let CATALOG = [];
 let META = {};
-let state = { category:"all", query:"" };
+let state = { category:"all", query:"", sort:"newest" };
 let cart = JSON.parse(localStorage.getItem("shnft_cart") || "[]");
 
 const fmtBRL = v => v==null ? null : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -302,9 +309,27 @@ function itemVisual(item, size){
   return placeholderIcon(item, color).replace('width="64" height="64"', `width="${size}" height="${size}"`);
 }
 
+function sortItems(items){
+  const withIdx = items.map((item,i)=>({item, i}));
+  const hasPrice = o => o.item.priceBRL != null;
+  switch(state.sort){
+    case 'oldest':
+      withIdx.reverse();
+      break;
+    case 'price_asc':
+      withIdx.sort((a,b)=> hasPrice(a)&&hasPrice(b) ? a.item.priceBRL-b.item.priceBRL : hasPrice(a) ? -1 : hasPrice(b) ? 1 : a.i-b.i);
+      break;
+    case 'price_desc':
+      withIdx.sort((a,b)=> hasPrice(a)&&hasPrice(b) ? b.item.priceBRL-a.item.priceBRL : hasPrice(a) ? -1 : hasPrice(b) ? 1 : a.i-b.i);
+      break;
+    // 'newest': keep catalog order as-is
+  }
+  return withIdx.map(o=>o.item);
+}
+
 function render(){
   const grid = document.getElementById('grid');
-  const filtered = CATALOG.filter(matchesFilters);
+  const filtered = sortItems(CATALOG.filter(matchesFilters));
   document.getElementById('statsLine').textContent = `${filtered.length} de ${CATALOG.length} itens`;
   if (!filtered.length){
     grid.innerHTML = '<div class="empty">Nenhum item encontrado com esse filtro.</div>';
@@ -318,7 +343,7 @@ function render(){
       : `<span class="price none">Sem oferta ativa</span>`;
     return `<div class="card" data-idx="${idx}">
       <div class="imgwrap">
-        <span class="rarity-tag" style="background:${color}22;color:${color};border:1px solid ${color}55">${CAT_LABELS[item.category]||item.category}</span>
+        <span class="rarity-tag" style="color:${color};border-color:${color}66">${CAT_LABELS[item.category]||item.category}</span>
         ${itemVisual(item, 92)}
       </div>
       <div class="info">
@@ -344,7 +369,7 @@ function openModal(idx){
     <div class="body">
       <h2>${item.name}</h2>
       <div class="meta">
-        <span class="rarity-tag" style="background:${color}22;color:${color};border:1px solid ${color}55">${CAT_LABELS[item.category]||item.category}</span>
+        <span class="rarity-tag" style="color:${color};border-color:${color}66">${CAT_LABELS[item.category]||item.category}</span>
         ${item.listedSample ? `<span class="listed">${item.listedSample} oferta(s) ativa(s) observada(s)</span>` : ''}
         ${item.totalSupply != null ? `<span class="listed">${item.totalSupply.toLocaleString('pt-BR')} existentes no total</span>` : ''}
       </div>
@@ -464,6 +489,10 @@ document.getElementById('categoryFilters').querySelectorAll('.chip[data-c]').for
     state.category = chip.dataset.c;
     render();
   });
+});
+document.getElementById('sortSelect').addEventListener('change', e=>{
+  state.sort = e.target.value;
+  render();
 });
 renderCart();
 loadCatalog();

@@ -731,7 +731,14 @@ function wrDefaultColors(type, setObj){
 function wrDefaultFigure(gender){
   const fig = {};
   for (const t of MANDATORY_TYPES.concat(['sh'])){
-    const set = wrSetsFor(t, gender)[0];
+    // prioriza peças free (club 0), com no máximo 1 cor e id baixo (peças "clássicas"),
+    // em vez da primeira da lista (que pode ser uma peça rara/especial com visual estranho)
+    const candidates = wrSetsFor(t, gender).slice().sort((a,b)=>{
+      if (a.c !== b.c) return a.c - b.c;
+      if ((a.nc<=1?0:1) !== (b.nc<=1?0:1)) return (a.nc<=1?0:1) - (b.nc<=1?0:1);
+      return a.id - b.id;
+    });
+    const set = candidates[0];
     if (set) fig[t] = {id:set.id, colors: wrDefaultColors(t, set)};
   }
   return fig;
@@ -825,7 +832,7 @@ function renderWrSwatches(){
   }
   for (const s of sets){
     const previewFig = {...base, [wrType]: {id:s.id, colors: wrDefaultColors(wrType, s)}};
-    const url = wrFigureUrl(previewFig, wrState.gender, 's', 2);
+    const url = wrFigureUrl(previewFig, wrState.gender, 'm', 2);
     tiles.push(`<div class="wr-swatch${current && current.id===s.id?' selected':''}" data-id="${s.id}"><img src="${url}" loading="lazy" decoding="async" alt=""></div>`);
   }
   grid.innerHTML = tiles.join('');

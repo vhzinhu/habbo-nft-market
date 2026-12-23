@@ -110,8 +110,8 @@
 
   .look-bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 20px;display:none;align-items:center;gap:16px;z-index:55;box-shadow:0 -4px 16px rgba(0,0,0,.3)}
   .look-bar.show{display:flex}
-  .look-thumbs{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;min-width:60px}
-  .look-thumbs img, .look-thumbs svg{width:40px;height:40px;object-fit:contain;background:#0e1326;border-radius:8px;border:1px solid var(--border);flex-shrink:0}
+  .look-thumbs{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;min-width:60px;height:40px}
+  .look-thumb{width:40px;height:40px;flex-shrink:0;background:#0e1326;border-radius:8px;border:1px solid var(--border)}
   .look-info{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;font-size:12px;color:var(--muted);flex-shrink:0}
   .look-bar .btn{flex-shrink:0;width:auto;display:inline-block;margin-bottom:0;white-space:nowrap}
   .look-info strong{font-size:16px;color:var(--accent2)}
@@ -470,7 +470,7 @@ function renderLook(){
   if (!items.length){ bar.classList.remove('show'); document.body.style.paddingBottom = ''; return; }
   bar.classList.add('show');
   document.body.style.paddingBottom = '76px';
-  document.getElementById('lookThumbs').innerHTML = items.map(i=>itemVisual(i, 40)).join('');
+  document.getElementById('lookThumbs').innerHTML = items.map(i=>`<div class="look-thumb">${itemVisual(i, 40)}</div>`).join('');
   document.getElementById('lookCount').textContent = `${items.length} peça(s)`;
   const total = items.reduce((s,i)=> s + (i.priceBRL||0), 0);
   document.getElementById('lookTotal').textContent = fmtBRL(total);

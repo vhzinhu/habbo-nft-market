@@ -344,7 +344,9 @@ async function refreshLive(){
 
 async function loadCatalog(){
   try{
-    const res = await fetch('items.json');
+    // cache:'no-cache' força o navegador a revalidar com o servidor (304 rápido se nao mudou),
+    // em vez de poder servir uma copia antiga do cache por ate 10min sem nem checar.
+    const res = await fetch('items.json', {cache:'no-cache'});
     const data = await res.json();
     META = {generated_at:data.generated_at, eth_usd:data.eth_usd, brl_per_usd:data.brl_per_usd};
     CATALOG = data.items;

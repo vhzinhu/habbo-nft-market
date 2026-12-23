@@ -100,6 +100,24 @@
   footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 20px}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--accent);color:var(--text);padding:12px 20px;border-radius:10px;font-size:13px;opacity:0;transition:all .25s;z-index:80;pointer-events:none}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .view-tabs{display:flex;gap:8px;max-width:1280px;margin:14px auto 0;padding:0 20px}
+  .view-tab{padding:9px 18px;border-radius:10px 10px 0 0;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border:1px solid transparent}
+  .view-tab.active{color:var(--text);background:var(--card);border-color:var(--border);border-bottom-color:var(--card)}
+
+  .pick-btn{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:999px;background:rgba(8,11,20,.82);border:1px solid var(--border);color:var(--text);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+  .pick-btn.picked{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .look-bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 20px;display:none;align-items:center;gap:16px;z-index:55;box-shadow:0 -4px 16px rgba(0,0,0,.3)}
+  .look-bar.show{display:flex}
+  .look-thumbs{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0}
+  .look-thumbs img, .look-thumbs svg{width:40px;height:40px;object-fit:contain;background:#0e1326;border-radius:8px;border:1px solid var(--border);flex-shrink:0}
+  .look-info{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;font-size:12px;color:var(--muted)}
+  .look-info strong{font-size:16px;color:var(--accent2)}
+  @media (max-width:560px){
+    .look-bar{flex-wrap:wrap;padding:10px 12px}
+    .look-thumbs{order:3;width:100%;flex:none}
+  }
 </style>
 </head>
 <body>
@@ -112,6 +130,11 @@
   </div>
   <button class="cart-btn" id="cartBtn">🛒 Carrinho<span class="badge" id="cartBadge" style="display:none">0</span></button>
 </header>
+
+<div class="view-tabs">
+  <div class="view-tab active" data-view="catalog">Catálogo</div>
+  <div class="view-tab" data-view="wardrobe">Guarda-Roupa</div>
+</div>
 
 <main>
   <div class="toolbar" id="categoryFilters">
@@ -152,6 +175,16 @@
   </div>
 </div>
 
+<div class="look-bar" id="lookBar">
+  <div class="look-thumbs" id="lookThumbs"></div>
+  <div class="look-info">
+    <span id="lookCount">0 peças</span>
+    <strong id="lookTotal">R$ 0,00</strong>
+  </div>
+  <button class="btn btn-outline" id="lookClearBtn">Limpar</button>
+  <a class="btn btn-primary" id="lookBuyLink" target="_blank" rel="noopener">Comprar visual pelo WhatsApp</a>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -161,8 +194,9 @@ const CAT_LABELS = {furni:"Furni",clothes:"Clothes",pets:"Pet",tokens:"Token",ad
 
 let CATALOG = [];
 let META = {};
-let state = { category:"all", query:"", sort:"newest" };
+let state = { category:"all", query:"", sort:"newest", view:"catalog" };
 let cart = JSON.parse(localStorage.getItem("shnft_cart") || "[]");
+let look = JSON.parse(localStorage.getItem("shnft_look") || "[]"); // codes das peças escolhidas pro visual
 
 const fmtBRL = v => v==null ? null : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
@@ -294,6 +328,7 @@ async function refreshLive(){
     applyLiveData(agg);
     try{ localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ts:Date.now(), agg})); }catch(e){}
     render();
+    renderLook();
     updateFooter('ao vivo');
   }catch(e){
     console.error('live refresh failed', e);
@@ -326,6 +361,7 @@ async function loadCatalog(){
   }catch(e){}
   updateFooter(usedCache ? 'em cache (poucos minutos)' : 'estáticos (carregando ao vivo...)');
   render();
+  renderLook();
 
   refreshLive();
   setInterval(refreshLive, LIVE_REFRESH_MS);
@@ -352,6 +388,7 @@ function placeholderIcon(item, color){
 }
 
 function matchesFilters(item){
+  if (state.view === "wardrobe") return item.category === "clothes" && (!state.query || item.name.toLowerCase().includes(state.query.toLowerCase()));
   if (state.category !== "all" && item.category !== state.category) return false;
   if (state.query && !item.name.toLowerCase().includes(state.query.toLowerCase())) return false;
   return true;
@@ -396,9 +433,11 @@ function render(){
     const priceHtml = item.priceBRL != null
       ? `<span class="price">${fmtBRL(item.priceBRL)}</span>`
       : `<span class="price none">Sem oferta ativa</span>`;
+    const picked = state.view === "wardrobe" && look.includes(item.code);
     return `<div class="card" data-idx="${idx}">
       <div class="imgwrap">
         <span class="rarity-tag" style="color:${color};border-color:${color}66">${CAT_LABELS[item.category]||item.category}</span>
+        ${state.view === "wardrobe" ? `<button class="pick-btn${picked ? ' picked':''}" data-code="${item.code}" title="Adicionar/remover do visual">${picked ? '✓' : '+'}</button>` : ''}
         ${itemVisual(item, 92)}
       </div>
       <div class="info">
@@ -411,6 +450,30 @@ function render(){
   grid.querySelectorAll('.card').forEach(el=>{
     el.addEventListener('click', ()=> openModal(parseInt(el.dataset.idx)));
   });
+  grid.querySelectorAll('.pick-btn').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{ e.stopPropagation(); toggleLook(btn.dataset.code); });
+  });
+}
+
+function toggleLook(code){
+  const i = look.indexOf(code);
+  if (i >= 0) look.splice(i, 1); else look.push(code);
+  localStorage.setItem('shnft_look', JSON.stringify(look));
+  render();
+  renderLook();
+}
+
+function renderLook(){
+  const bar = document.getElementById('lookBar');
+  const items = look.map(code => CATALOG.find(i=>i.code===code)).filter(Boolean);
+  if (!items.length){ bar.classList.remove('show'); document.body.style.paddingBottom = ''; return; }
+  bar.classList.add('show');
+  document.body.style.paddingBottom = '76px';
+  document.getElementById('lookThumbs').innerHTML = items.map(i=>itemVisual(i, 40)).join('');
+  document.getElementById('lookCount').textContent = `${items.length} peça(s)`;
+  const total = items.reduce((s,i)=> s + (i.priceBRL||0), 0);
+  document.getElementById('lookTotal').textContent = fmtBRL(total);
+  document.getElementById('lookBuyLink').href = waLink(items.map(i=>({...i, qty:1})));
 }
 
 function openModal(idx){
@@ -587,7 +650,23 @@ document.getElementById('sortSelect').addEventListener('change', e=>{
   state.sort = e.target.value;
   render();
 });
+document.querySelectorAll('.view-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.view-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    state.view = tab.dataset.view;
+    document.getElementById('categoryFilters').style.display = state.view === 'wardrobe' ? 'none' : '';
+    render();
+  });
+});
+document.getElementById('lookClearBtn').addEventListener('click', ()=>{
+  look = [];
+  localStorage.setItem('shnft_look', '[]');
+  render();
+  renderLook();
+});
 renderCart();
+renderLook();
 loadCatalog();
 </script>
 </body>

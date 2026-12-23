@@ -728,17 +728,26 @@ function wrDefaultColors(type, setObj){
   const id = first ? first.id : '1';
   return Array(setObj.nc).fill(id);
 }
+// IDs clássicos bem conhecidos do Habbo (rosto, cabelo, camisa, calça, sapato padrão), pra começar
+// com um visual normal em vez de cair numa peça rara/estranha só por ter id baixo no XML.
+const WR_CLASSIC_DEFAULTS = {
+  M: {hd:180, hr:100, ch:210, lg:270, sh:290},
+  F: {hd:600, hr:515, ch:630, lg:695, sh:725}
+};
 function wrDefaultFigure(gender){
   const fig = {};
+  const classic = WR_CLASSIC_DEFAULTS[gender] || WR_CLASSIC_DEFAULTS.M;
   for (const t of MANDATORY_TYPES.concat(['sh'])){
-    // prioriza peças free (club 0), com no máximo 1 cor e id baixo (peças "clássicas"),
-    // em vez da primeira da lista (que pode ser uma peça rara/especial com visual estranho)
-    const candidates = wrSetsFor(t, gender).slice().sort((a,b)=>{
-      if (a.c !== b.c) return a.c - b.c;
-      if ((a.nc<=1?0:1) !== (b.nc<=1?0:1)) return (a.nc<=1?0:1) - (b.nc<=1?0:1);
-      return a.id - b.id;
-    });
-    const set = candidates[0];
+    let set = classic[t] != null ? wrGetSet(t, classic[t]) : null;
+    if (!set || !(set.g===gender || set.g==='U')){
+      // fallback: peça free (club 0), com no máximo 1 cor e id baixo
+      const candidates = wrSetsFor(t, gender).slice().sort((a,b)=>{
+        if (a.c !== b.c) return a.c - b.c;
+        if ((a.nc<=1?0:1) !== (b.nc<=1?0:1)) return (a.nc<=1?0:1) - (b.nc<=1?0:1);
+        return a.id - b.id;
+      });
+      set = candidates[0];
+    }
     if (set) fig[t] = {id:set.id, colors: wrDefaultColors(t, set)};
   }
   return fig;

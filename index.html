@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habbo NFT Market BR</title>
+<meta name="claude:search" content="Vitrine de NFTs reais do Habbo (Immutable zkEVM): Furni, Roupas, Pets, Tokens e Add-ons, com imagens reais, preços em reais, carrinho de compras e finalização via WhatsApp. Filtros por categoria e busca por nome, ordenado na mesma sequência de exibição do site original, modal de item com botão de compra.">
+<style>
+  :root{
+    --bg:#0b0f1a; --bg2:#121829; --card:#161d31; --card-hover:#1c2440;
+    --border:#242c47; --text:#eef1fb; --muted:#9aa3c7; --accent:#ff7a1a;
+    --accent2:#ffb703; --green:#36d399; --danger:#ff5d5d;
+    --common:#8a93b3; --uncommon:#4ade80; --rare:#60a5fa; --epic:#c084fc; --legendary:#fbbf24;
+    --cat-furni:#ff7a1a; --cat-clothes:#c084fc; --cat-pets:#36d399; --cat-tokens:#ffb703; --cat-addons:#60a5fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#1b2340,transparent),var(--bg);color:var(--text);font-family:'Segoe UI',Roboto,Arial,sans-serif;min-height:100vh;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  a{color:inherit}
+  header{position:sticky;top:0;z-index:20;background:rgba(11,15,26,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:20px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+  .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .search{flex:1;min-width:200px;display:flex;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px;gap:8px}
+  .search input{flex:1;background:transparent;border:0;outline:0;color:var(--text);font-size:14px}
+  .cart-btn{position:relative;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;color:var(--text);font-size:14px;display:flex;align-items:center;gap:8px}
+  .cart-btn:hover{background:var(--card-hover)}
+  .badge{position:absolute;top:-6px;right:-6px;background:var(--accent);color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;font-weight:700}
+  main{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .chip{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;color:var(--muted);white-space:nowrap}
+  .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .stats{font-size:13px;color:var(--muted);margin-left:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s;display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .card .imgwrap{aspect-ratio:1;background:radial-gradient(circle at 50% 30%,#232b4a,#0e1326 70%);display:flex;align-items:center;justify-content:center;position:relative;padding:14px}
+  .card img{max-width:88%;max-height:88%;object-fit:contain}
+  .rarity-tag{position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.4px}
+  .card .info{padding:10px 12px 12px}
+  .card .name{font-size:13.5px;font-weight:600;line-height:1.25;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+  .price-row{display:flex;justify-content:space-between;align-items:baseline}
+  .price{font-size:15px;font-weight:800;color:var(--accent2)}
+  .price.none{color:var(--muted);font-size:12px;font-weight:500}
+  .listed{font-size:11px;color:var(--muted)}
+  .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted)}
+
+  .overlay{position:fixed;inset:0;background:rgba(5,7,14,.7);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .overlay.show{display:flex}
+  .modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;position:relative}
+  .modal .close{position:absolute;top:12px;right:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;cursor:pointer;color:var(--text);font-size:16px;z-index:2}
+  .modal .hero{aspect-ratio:16/10;background:radial-gradient(circle at 50% 35%,#232b4a,#0e1326 70%);display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal .hero img{max-width:60%;max-height:80%;object-fit:contain}
+  .modal .body{padding:18px 22px 24px}
+  .modal h2{margin:0 0 6px;font-size:21px}
+  .modal .meta{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .modal .price-big{font-size:28px;font-weight:800;color:var(--accent2);margin:10px 0 4px}
+  .modal .price-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .qty-row{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .qty-row button{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:16px;cursor:pointer}
+  .qty-row input{width:50px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px;font-size:14px}
+  .btn{display:block;width:100%;text-align:center;padding:13px;border-radius:10px;border:0;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px;text-decoration:none}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#ff8c3d}
+  .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+  .btn-outline:hover{background:var(--card)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .no-offer{background:var(--card);border:1px dashed var(--border);border-radius:10px;padding:12px 14px;color:var(--muted);font-size:13px;margin-bottom:14px}
+
+  .cart-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:92vw;background:var(--bg2);border-left:1px solid var(--border);z-index:60;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column}
+  .cart-panel.show{transform:translateX(0)}
+  .cart-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .cart-items{flex:1;overflow-y:auto;padding:12px 16px}
+  .cart-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+  .cart-row img{width:54px;height:54px;object-fit:contain;background:#0e1326;border-radius:8px;padding:4px}
+  .cart-row .cname{font-size:13px;font-weight:600;margin-bottom:4px}
+  .cart-row .cmeta{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .cart-row .remove{cursor:pointer;color:var(--danger);font-size:12px;margin-left:auto}
+  .cart-foot{padding:16px 20px;border-top:1px solid var(--border)}
+  .cart-total{display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-bottom:14px}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;display:none}
+  .scrim.show{display:block}
+  .empty-cart{color:var(--muted);text-align:center;padding:40px 10px;font-size:13px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 20px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--accent);color:var(--text);padding:12px 20px;border-radius:10px;font-size:13px;opacity:0;transition:all .25s;z-index:80;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="dot"></span>Habbo NFT Market <span style="color:var(--muted);font-weight:400;font-size:12px">BR</span></div>
+  <div class="search">
+    <span>🔍</span>
+    <input id="searchInput" type="text" placeholder="Buscar item pelo nome...">
+  </div>
+  <button class="cart-btn" id="cartBtn">🛒 Carrinho<span class="badge" id="cartBadge" style="display:none">0</span></button>
+</header>
+
+<main>
+  <div class="toolbar" id="categoryFilters">
+    <div class="chip active" data-c="all">Todos</div>
+    <div class="chip" data-c="furni">Furni</div>
+    <div class="chip" data-c="clothes">Roupas</div>
+    <div class="chip" data-c="pets">Pets</div>
+    <div class="chip" data-c="tokens">Tokens</div>
+    <div class="chip" data-c="addons">Add-ons</div>
+    <div class="stats" id="statsLine"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer id="footerNote">Catálogo de itens reais do Habbo NFT Market (Immutable zkEVM) — Furni, Roupas, Pets, Tokens e Add-ons. Preços convertidos de ETH para reais por uma taxa fixa. Ordenado na mesma sequência de exibição do site original.</footer>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-head">
+    <strong>Seu carrinho</strong>
+    <button class="close" id="closeCart" style="position:static">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div>
+    <button class="btn btn-primary" id="checkoutBtn">Finalizar pelo WhatsApp</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+const WHATSAPP_NUMBER = "5561991902826";
+const CAT_COLORS = {furni:"var(--cat-furni)",clothes:"var(--cat-clothes)",pets:"var(--cat-pets)",tokens:"var(--cat-tokens)",addons:"var(--cat-addons)"};
+const CAT_LABELS = {furni:"Furni",clothes:"Roupas",pets:"Pet",tokens:"Token",addons:"Add-on"};
+
+let CATALOG = [];
+let META = {};
+let state = { category:"all", query:"" };
+let cart = JSON.parse(localStorage.getItem("shnft_cart") || "[]");
+
+const fmtBRL = v => v==null ? null : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+const IMX_API = "https://api.immutable.com/v1/chains/imtbl-zkevm-mainnet";
+const CONTRACTS = {
+  furni: "0x33976ee1477c75171b2b34814d75ebc37413e589",
+  clothes: "0xdbf185750d135ea5581f9853db9f9657fb843a62",
+  pets: "0xb7727da90019d072a5f8fdd58ff4522f796a20c5",
+  tokens: "0xe06f06a4128373ecc5444881a6a26fc18723487a",
+  addons: "0x2da5094f8c6cd42f5b3b24803f998a28b40a398f"
+};
+const LIVE_CACHE_KEY = "shnft_live_cache_v1";
+const LIVE_CACHE_TTL_MS = 10 * 60 * 1000;
+const LIVE_REFRESH_MS = 5 * 60 * 1000;
+let liveLoading = false;
+
+async function fetchAllStacks(contract){
+  let cursor = null, pages = 0;
+  const map = new Map();
+  do {
+    let url = `${IMX_API}/search/stacks?contract_address=${contract}&page_size=200`;
+    if (cursor) url += `&page_cursor=${encodeURIComponent(cursor)}`;
+    const r = await fetch(url);
+    if (!r.ok) break;
+    const j = await r.json();
+    for (const x of (j.result||[])){
+      if (x && x.stack) map.set(x.stack.stack_id, x);
+    }
+    cursor = j.page && j.page.next_cursor;
+    pages++;
+  } while (cursor && pages < 100);
+  return map;
+}
+
+function aggregateByCode(map){
+  const agg = {};
+  for (const x of map.values()){
+    const attrs = x.stack.attributes || [];
+    const pc = (attrs.find(a=>a && a.trait_type==='productCode')||{}).value;
+    if (!pc) continue;
+    const rarity = (attrs.find(a=>a && a.trait_type==='rarity')||{}).value || null;
+    if (!agg[pc]) agg[pc] = {name:x.stack.name, image:x.stack.image, rarity, totalSupply:0, floorUSD:null, activeListings:0};
+    const a = agg[pc];
+    a.totalSupply += (x.stack_count||0);
+    a.activeListings += ((x.listings||[]).length||0);
+    const fu = x.market && x.market.floor_listing && x.market.floor_listing.price_details && x.market.floor_listing.price_details.converted_prices && x.market.floor_listing.price_details.converted_prices.USD;
+    if (fu != null){
+      const fv = parseFloat(fu);
+      if (a.floorUSD == null || fv < a.floorUSD) a.floorUSD = fv;
+    }
+    if (!a.image && x.stack.image) a.image = x.stack.image;
+  }
+  return agg;
+}
+
+async function fetchLivePrices(onProgress){
+  const result = {};
+  const cats = Object.keys(CONTRACTS);
+  for (let i=0; i<cats.length; i++){
+    onProgress && onProgress(cats[i], i, cats.length);
+    const map = await fetchAllStacks(CONTRACTS[cats[i]]);
+    Object.assign(result, aggregateByCode(map));
+  }
+  return result;
+}
+
+function applyLiveData(agg){
+  const brl = META.brl_per_usd || 6.5;
+  for (const item of CATALOG){
+    const a = agg[item.code];
+    if (!a) continue;
+    if (a.floorUSD != null){
+      item.priceUSD = Math.round(a.floorUSD*10000)/10000;
+      item.priceBRL = Math.round(a.floorUSD*brl*100)/100;
+      item.listedSample = a.activeListings;
+    }
+    if (a.image){
+      let img = a.image;
+      if (img && !/^https?:\/\//.test(img)) img = 'https://nft-tokens.habbo.com/collectibles/clothes/images/' + img;
+      item.img = img;
+    }
+    item.totalSupply = a.totalSupply;
+  }
+}
+
+function updateFooter(sourceLabel){
+  const d = new Date();
+  document.getElementById('footerNote').textContent =
+    `Catálogo de itens reais do Habbo NFT Market (Immutable zkEVM) · ${CATALOG.length} itens · preços ${sourceLabel} em ${d.toLocaleString('pt-BR')}`;
+}
+
+async function refreshLive(){
+  if (liveLoading) return;
+  liveLoading = true;
+  const statsEl = document.getElementById('statsLine');
+  try{
+    const agg = await fetchLivePrices((cat, done, total)=>{
+      statsEl.textContent = `Atualizando preços ao vivo… (${done}/${total})`;
+    });
+    applyLiveData(agg);
+    try{ localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ts:Date.now(), agg})); }catch(e){}
+    render();
+    updateFooter('ao vivo');
+  }catch(e){
+    console.error('live refresh failed', e);
+  } finally {
+    liveLoading = false;
+  }
+}
+
+async function loadCatalog(){
+  try{
+    const res = await fetch('items.json');
+    const data = await res.json();
+    META = {generated_at:data.generated_at, eth_usd:data.eth_usd, brl_per_usd:data.brl_per_usd};
+    CATALOG = data.items;
+  }catch(e){
+    document.getElementById('grid').innerHTML = '<div class="empty">Não foi possível carregar o catálogo.</div>';
+    return;
+  }
+
+  let usedCache = false;
+  try{
+    const cached = JSON.parse(localStorage.getItem(LIVE_CACHE_KEY) || "null");
+    if (cached && (Date.now() - cached.ts) < LIVE_CACHE_TTL_MS){
+      applyLiveData(cached.agg);
+      usedCache = true;
+    }
+  }catch(e){}
+  updateFooter(usedCache ? 'em cache (poucos minutos)' : 'estáticos (carregando ao vivo...)');
+  render();
+
+  refreshLive();
+  setInterval(refreshLive, LIVE_REFRESH_MS);
+}
+
+function initials(name){
+  return (name||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+function placeholderIcon(item, color){
+  const txt = initials(item.name);
+  return `<svg width="64" height="64" viewBox="0 0 64 64" style="filter:drop-shadow(0 0 8px ${color}66)">
+    <polygon points="32,3 61,20 61,44 32,61 3,44 3,20" fill="${color}22" stroke="${color}" stroke-width="2"/>
+    <text x="32" y="38" text-anchor="middle" font-size="18" font-weight="800" fill="${color}" font-family="Segoe UI,Arial,sans-serif">${txt}</text>
+  </svg>`;
+}
+
+function matchesFilters(item){
+  if (state.category !== "all" && item.category !== state.category) return false;
+  if (state.query && !item.name.toLowerCase().includes(state.query.toLowerCase())) return false;
+  return true;
+}
+
+function itemVisual(item, size){
+  const color = CAT_COLORS[item.category] || CAT_COLORS.furni;
+  const fallback = placeholderIcon(item, color).replace('width="64" height="64"', `width="${size}" height="${size}"`).replace(/"/g,'&quot;');
+  if (item.img) return `<img src="${item.img}" alt="${item.name}" style="width:${size}px;height:${size}px;object-fit:contain" onerror="this.outerHTML='${fallback}'">`;
+  return placeholderIcon(item, color).replace('width="64" height="64"', `width="${size}" height="${size}"`);
+}
+
+function render(){
+  const grid = document.getElementById('grid');
+  const filtered = CATALOG.filter(matchesFilters);
+  document.getElementById('statsLine').textContent = `${filtered.length} de ${CATALOG.length} itens`;
+  if (!filtered.length){
+    grid.innerHTML = '<div class="empty">Nenhum item encontrado com esse filtro.</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map((item, i) => {
+    const idx = CATALOG.indexOf(item);
+    const color = CAT_COLORS[item.category] || CAT_COLORS.furni;
+    const priceHtml = item.priceBRL != null
+      ? `<span class="price">${fmtBRL(item.priceBRL)}</span>`
+      : `<span class="price none">Sem oferta ativa</span>`;
+    return `<div class="card" data-idx="${idx}">
+      <div class="imgwrap">
+        <span class="rarity-tag" style="background:${color}22;color:${color};border:1px solid ${color}55">${CAT_LABELS[item.category]||item.category}</span>
+        ${itemVisual(item, 92)}
+      </div>
+      <div class="info">
+        <div class="name">${item.name}</div>
+        <div class="price-row">${priceHtml}</div>
+      </div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.card').forEach(el=>{
+    el.addEventListener('click', ()=> openModal(parseInt(el.dataset.idx)));
+  });
+}
+
+function openModal(idx){
+  const item = CATALOG[idx];
+  const color = CAT_COLORS[item.category] || CAT_COLORS.furni;
+  const inCart = cart.find(c=>c.code===item.code);
+  const modal = document.getElementById('modalContent');
+  modal.innerHTML = `
+    <button class="close" id="modalClose">✕</button>
+    <div class="hero">${itemVisual(item, 160)}</div>
+    <div class="body">
+      <h2>${item.name}</h2>
+      <div class="meta">
+        <span class="rarity-tag" style="background:${color}22;color:${color};border:1px solid ${color}55">${CAT_LABELS[item.category]||item.category}</span>
+        ${item.listedSample ? `<span class="listed">${item.listedSample} oferta(s) ativa(s) observada(s)</span>` : ''}
+        ${item.totalSupply != null ? `<span class="listed">${item.totalSupply.toLocaleString('pt-BR')} existentes no total</span>` : ''}
+      </div>
+      ${item.priceBRL != null ? `
+        <div class="price-big">${fmtBRL(item.priceBRL)}</div>
+        <div class="price-sub">≈ ${item.ethAmt.toFixed(6)} ETH (US$ ${item.priceUSD.toFixed(2)}) · câmbio fixo R$ ${META.brl_per_usd.toFixed(2)}/US$</div>
+        <div class="qty-row">
+          <button id="qtyMinus">−</button>
+          <input type="number" id="qtyInput" min="1" value="1">
+          <button id="qtyPlus">+</button>
+        </div>
+        <button class="btn btn-primary" id="addCartBtn">${inCart ? 'Já está no carrinho · adicionar mais' : 'Adicionar ao carrinho'}</button>
+        <a class="btn btn-outline" id="buyNowLink" target="_blank" rel="noopener">Comprar agora pelo WhatsApp</a>
+      ` : `
+        <div class="no-offer">Este item não tem uma oferta de venda ativa no momento no catálogo coletado. Fale no WhatsApp para verificar disponibilidade.</div>
+        <a class="btn btn-outline" id="askLink" target="_blank" rel="noopener">Perguntar disponibilidade pelo WhatsApp</a>
+      `}
+    </div>
+  `;
+  document.getElementById('modalClose').onclick = closeModal;
+  if (item.priceBRL != null){
+    const qtyInput = document.getElementById('qtyInput');
+    document.getElementById('qtyMinus').onclick = ()=> qtyInput.value = Math.max(1, (parseInt(qtyInput.value)||1) - 1);
+    document.getElementById('qtyPlus').onclick = ()=> qtyInput.value = (parseInt(qtyInput.value)||1) + 1;
+    document.getElementById('addCartBtn').onclick = ()=>{
+      addToCart(item, parseInt(qtyInput.value)||1);
+      closeModal();
+    };
+    document.getElementById('buyNowLink').href = waLink([{...item, qty: parseInt(qtyInput.value)||1}]);
+  } else {
+    document.getElementById('askLink').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá! Vi o item "'+item.name+'" no site e queria saber se tem disponível.')}`;
+  }
+  document.getElementById('overlay').classList.add('show');
+}
+function closeModal(){ document.getElementById('overlay').classList.remove('show'); }
+document.getElementById('overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeModal(); });
+
+function saveCart(){
+  localStorage.setItem('shnft_cart', JSON.stringify(cart));
+  renderCart();
+}
+function addToCart(item, qty){
+  const existing = cart.find(c=>c.code===item.code);
+  if (existing) existing.qty += qty;
+  else cart.push({code:item.code, name:item.name, img:item.img, category:item.category, priceBRL:item.priceBRL, qty});
+  saveCart();
+  showToast(`${item.name} adicionado ao carrinho`);
+}
+function removeFromCart(code){
+  cart = cart.filter(c=>c.code!==code);
+  saveCart();
+}
+function cartTotal(){ return cart.reduce((s,c)=> s + c.priceBRL*c.qty, 0); }
+
+function renderCart(){
+  const wrap = document.getElementById('cartItems');
+  const badge = document.getElementById('cartBadge');
+  const totalQty = cart.reduce((s,c)=>s+c.qty,0);
+  badge.style.display = totalQty ? 'block' : 'none';
+  badge.textContent = totalQty;
+  if (!cart.length){
+    wrap.innerHTML = '<div class="empty-cart">Seu carrinho está vazio.</div>';
+  } else {
+    wrap.innerHTML = cart.map(c=>`
+      <div class="cart-row">
+        <div style="width:54px;height:54px;background:#0e1326;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--accent2);overflow:hidden">${c.img ? `<img src="${c.img}" style="width:100%;height:100%;object-fit:contain">` : initials(c.name)}</div>
+        <div style="flex:1">
+          <div class="cname">${c.name}</div>
+          <div class="cmeta"><span>${c.qty}x ${fmtBRL(c.priceBRL)}</span><span class="remove" data-code="${c.code}">remover</span></div>
+        </div>
+      </div>`).join('');
+    wrap.querySelectorAll('.remove').forEach(el=>{
+      el.addEventListener('click', ()=> removeFromCart(el.dataset.code));
+    });
+  }
+  document.getElementById('cartTotal').textContent = fmtBRL(cartTotal());
+}
+
+function waLink(items){
+  const lines = items.map(i=> `• ${i.qty}x ${i.name} — ${fmtBRL(i.priceBRL*i.qty)}`);
+  const total = items.reduce((s,i)=>s+i.priceBRL*i.qty,0);
+  const msg = `Olá! Quero comprar estes itens do Habbo NFT Market:\n\n${lines.join('\n')}\n\nTotal: ${fmtBRL(total)}`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+document.getElementById('cartBtn').addEventListener('click', ()=>{
+  document.getElementById('cartPanel').classList.add('show');
+  document.getElementById('scrim').classList.add('show');
+});
+document.getElementById('closeCart').addEventListener('click', closeCartPanel);
+document.getElementById('scrim').addEventListener('click', closeCartPanel);
+function closeCartPanel(){
+  document.getElementById('cartPanel').classList.remove('show');
+  document.getElementById('scrim').classList.remove('show');
+}
+document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+  if (!cart.length){ showToast('Carrinho vazio'); return; }
+  window.open(waLink(cart), '_blank');
+});
+
+document.getElementById('searchInput').addEventListener('input', e=>{
+  state.query = e.target.value;
+  render();
+});
+document.getElementById('categoryFilters').querySelectorAll('.chip[data-c]').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip[data-c]').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    state.category = chip.dataset.c;
+    render();
+  });
+});
+renderCart();
+loadCatalog();
+</script>
+</body>
+</html>

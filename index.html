@@ -69,6 +69,13 @@
   .no-offer{background:var(--card);border:1px dashed var(--border);border-radius:10px;padding:12px 14px;color:var(--muted);font-size:13px;margin-bottom:14px}
   .qty-note{font-size:12px;color:var(--muted);margin:8px 0 14px;line-height:1.4}
 
+  .market-info{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:12px}
+  .market-title{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+  .offer-list{display:flex;flex-wrap:wrap;gap:6px}
+  .offer-pill{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+  .last-trade{font-size:15px;font-weight:700}
+  .last-trade-date{font-size:12px;color:var(--muted);font-weight:400}
+
   .cart-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:92vw;background:var(--bg2);border-left:1px solid var(--border);z-index:60;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column}
   .cart-panel.show{transform:translateX(0)}
   .cart-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
@@ -195,14 +202,26 @@ function aggregateByCode(map){
     const pc = (attrs.find(a=>a && a.trait_type==='productCode')||{}).value;
     if (!pc) continue;
     const rarity = (attrs.find(a=>a && a.trait_type==='rarity')||{}).value || null;
-    if (!agg[pc]) agg[pc] = {name:x.stack.name, image:x.stack.image, rarity, totalSupply:0, floorUSD:null, activeListings:0};
+    if (!agg[pc]) agg[pc] = {name:x.stack.name, image:x.stack.image, rarity, totalSupply:0, floorUSD:null, activeListings:0, offerUSDs:[], lastTrade:null};
     const a = agg[pc];
     a.totalSupply += (x.stack_count||0);
     a.activeListings += ((x.listings||[]).length||0);
+    for (const l of (x.listings||[])){
+      const u = l && l.price_details && l.price_details.converted_prices && l.price_details.converted_prices.USD;
+      if (u != null) a.offerUSDs.push(parseFloat(u));
+    }
     const fu = x.market && x.market.floor_listing && x.market.floor_listing.price_details && x.market.floor_listing.price_details.converted_prices && x.market.floor_listing.price_details.converted_prices.USD;
     if (fu != null){
       const fv = parseFloat(fu);
       if (a.floorUSD == null || fv < a.floorUSD) a.floorUSD = fv;
+    }
+    const lt = x.market && x.market.last_trade;
+    if (lt){
+      const pd = Array.isArray(lt.price_details) ? lt.price_details[0] : lt.price_details;
+      const ltUsd = pd && pd.converted_prices && pd.converted_prices.USD;
+      if (ltUsd != null && (!a.lastTrade || new Date(lt.created_at) > new Date(a.lastTrade.date))){
+        a.lastTrade = {usd: parseFloat(ltUsd), date: lt.created_at};
+      }
     }
     if (!a.image && x.stack.image) a.image = x.stack.image;
   }
@@ -230,6 +249,8 @@ function applyLiveData(agg){
       item.priceBRL = Math.round(a.floorUSD*brl*100)/100;
       item.ethAmt = (META.eth_usd ? a.floorUSD/META.eth_usd : null);
       item.listedSample = a.activeListings;
+      item.offersBRL = (a.offerUSDs||[]).map(u=>Math.round(u*brl*100)/100).sort((x,y)=>x-y);
+      item.lastTrade = a.lastTrade ? {brl: Math.round(a.lastTrade.usd*brl*100)/100, date: a.lastTrade.date} : null;
     }
     if (a.image){
       let img = a.image;
@@ -294,6 +315,15 @@ async function loadCatalog(){
   setInterval(refreshLive, LIVE_REFRESH_MS);
 }
 
+function timeAgo(dateStr){
+  const diffMs = Date.now() - new Date(dateStr).getTime();
+  const days = Math.floor(diffMs / (24*3600*1000));
+  if (days <= 0) return 'hoje';
+  if (days === 1) return 'há 1 dia';
+  if (days < 30) return `há ${days} dias`;
+  const months = Math.floor(days/30);
+  return months === 1 ? 'há 1 mês' : `há ${months} meses`;
+}
 function initials(name){
   return (name||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 }
@@ -393,6 +423,19 @@ function openModal(idx){
         ${item.listedSample > 1 ? `<div class="qty-note">Preço da oferta mais barata (válido para 1 unidade). As ${item.listedSample} ofertas ativas têm valores diferentes entre si — pedindo mais de uma, o valor por unidade pode mudar.</div>` : ''}
         <button class="btn btn-primary" id="addCartBtn">${inCart ? 'Já está no carrinho · adicionar mais' : 'Adicionar ao carrinho'}</button>
         <a class="btn btn-outline" id="buyNowLink" target="_blank" rel="noopener">Comprar agora pelo WhatsApp</a>
+        ${(item.offersBRL && item.offersBRL.length > 1) || item.lastTrade ? `
+        <div class="market-info">
+          ${item.offersBRL && item.offersBRL.length > 1 ? `
+          <div class="market-block">
+            <div class="market-title">Outras ofertas ativas (${item.offersBRL.length})</div>
+            <div class="offer-list">${item.offersBRL.map(p=>`<span class="offer-pill">${fmtBRL(p)}</span>`).join('')}</div>
+          </div>` : ''}
+          ${item.lastTrade ? `
+          <div class="market-block">
+            <div class="market-title">Última venda registrada</div>
+            <div class="last-trade">${fmtBRL(item.lastTrade.brl)} <span class="last-trade-date">(${timeAgo(item.lastTrade.date)})</span></div>
+          </div>` : ''}
+        </div>` : ''}
       ` : `
         <div class="no-offer">Este item não tem uma oferta de venda ativa no momento no catálogo coletado. Fale no WhatsApp para verificar disponibilidade.</div>
         <a class="btn btn-outline" id="askLink" target="_blank" rel="noopener">Perguntar disponibilidade pelo WhatsApp</a>

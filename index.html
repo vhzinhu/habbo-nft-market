@@ -39,6 +39,7 @@
   .card .info{padding:10px 12px 12px}
   .card .name{font-size:13.5px;font-weight:600;line-height:1.25;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
   .price-row{display:flex;justify-content:space-between;align-items:baseline}
+  .qty-info{font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .price{font-size:15px;font-weight:800;color:var(--accent2)}
   .price.none{color:var(--muted);font-size:12px;font-weight:500}
   .listed{font-size:11px;color:var(--muted)}
@@ -214,6 +215,7 @@ function applyLiveData(agg){
     if (a.floorUSD != null){
       item.priceUSD = Math.round(a.floorUSD*10000)/10000;
       item.priceBRL = Math.round(a.floorUSD*brl*100)/100;
+      item.ethAmt = (META.eth_usd ? a.floorUSD/META.eth_usd : null);
       item.listedSample = a.activeListings;
     }
     if (a.image){
@@ -296,7 +298,7 @@ function matchesFilters(item){
 function itemVisual(item, size){
   const color = CAT_COLORS[item.category] || CAT_COLORS.furni;
   const fallback = placeholderIcon(item, color).replace('width="64" height="64"', `width="${size}" height="${size}"`).replace(/"/g,'&quot;');
-  if (item.img) return `<img src="${item.img}" alt="${item.name}" style="width:${size}px;height:${size}px;object-fit:contain" onerror="this.outerHTML='${fallback}'">`;
+  if (item.img) return `<img src="${item.img}" alt="${item.name}" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML='${fallback}'">`;
   return placeholderIcon(item, color).replace('width="64" height="64"', `width="${size}" height="${size}"`);
 }
 
@@ -322,6 +324,7 @@ function render(){
       <div class="info">
         <div class="name">${item.name}</div>
         <div class="price-row">${priceHtml}</div>
+        <div class="qty-info">${item.totalSupply != null ? `${item.totalSupply.toLocaleString('pt-BR')} no jogo` : ''}${item.listedSample ? ` · ${item.listedSample} à venda` : ''}</div>
       </div>
     </div>`;
   }).join('');
@@ -347,7 +350,7 @@ function openModal(idx){
       </div>
       ${item.priceBRL != null ? `
         <div class="price-big">${fmtBRL(item.priceBRL)}</div>
-        <div class="price-sub">≈ ${item.ethAmt.toFixed(6)} ETH (US$ ${item.priceUSD.toFixed(2)}) · câmbio fixo R$ ${META.brl_per_usd.toFixed(2)}/US$</div>
+        <div class="price-sub">${item.ethAmt != null ? `≈ ${item.ethAmt.toFixed(6)} ETH ` : ''}(US$ ${(item.priceUSD||0).toFixed(2)})${META.brl_per_usd ? ` · câmbio R$ ${META.brl_per_usd.toFixed(2)}/US$` : ''}</div>
         <div class="qty-row">
           <button id="qtyMinus">−</button>
           <input type="number" id="qtyInput" min="1" value="1">

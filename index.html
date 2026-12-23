@@ -166,6 +166,15 @@ let cart = JSON.parse(localStorage.getItem("shnft_cart") || "[]");
 
 const fmtBRL = v => v==null ? null : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
+// Soma as N ofertas mais baratas (cada unidade extra pode ter um preço diferente). Se não houver
+// ofertas suficientes/detalhadas, cai pro preço base × quantidade.
+function tieredPrice(item, qty){
+  if (item.offersBRL && item.offersBRL.length >= qty) {
+    return item.offersBRL.slice(0, qty).reduce((s,p)=>s+p, 0);
+  }
+  return (item.priceBRL||0) * qty;
+}
+
 const IMX_API = "https://api.immutable.com/v1/chains/imtbl-zkevm-mainnet";
 const CONTRACTS = {
   furni: "0x33976ee1477c75171b2b34814d75ebc37413e589",
@@ -420,8 +429,8 @@ function openModal(idx){
         ${item.totalSupply != null ? `<span class="listed">${item.totalSupply.toLocaleString('pt-BR')} existentes no total</span>` : ''}
       </div>
       ${item.priceBRL != null ? `
-        <div class="price-big">${fmtBRL(item.priceBRL)}</div>
-        <div class="price-sub">${item.ethAmt != null ? `≈ ${item.ethAmt.toFixed(6)} ETH ` : ''}(US$ ${(item.priceUSD||0).toFixed(2)})</div>
+        <div class="price-big" id="priceBig">${fmtBRL(item.priceBRL)}</div>
+        <div class="price-sub" id="priceSub">${item.ethAmt != null ? `≈ ${item.ethAmt.toFixed(6)} ETH ` : ''}(US$ ${(item.priceUSD||0).toFixed(2)})</div>
         <div class="qty-row">
           <button id="qtyMinus">−</button>
           <input type="number" id="qtyInput" min="1" max="${Math.max(1, item.listedSample||1)}" value="1">
@@ -453,16 +462,30 @@ function openModal(idx){
   if (item.priceBRL != null){
     const qtyInput = document.getElementById('qtyInput');
     const qtyMax = Math.max(1, item.listedSample||1);
-    document.getElementById('qtyMinus').onclick = ()=> qtyInput.value = Math.max(1, (parseInt(qtyInput.value)||1) - 1);
-    document.getElementById('qtyPlus').onclick = ()=> qtyInput.value = Math.min(qtyMax, (parseInt(qtyInput.value)||1) + 1);
+    const priceBig = document.getElementById('priceBig');
+    const priceSub = document.getElementById('priceSub');
+    const buyNowLink = document.getElementById('buyNowLink');
+    const refreshPrice = ()=>{
+      const qty = parseInt(qtyInput.value)||1;
+      const total = tieredPrice(item, qty);
+      priceBig.textContent = fmtBRL(total);
+      priceSub.textContent = qty > 1
+        ? `total para ${qty} unidades · ${fmtBRL(total/qty)} em média por unidade`
+        : `${item.ethAmt != null ? `≈ ${item.ethAmt.toFixed(6)} ETH ` : ''}(US$ ${(item.priceUSD||0).toFixed(2)})`;
+      buyNowLink.href = waLink([{...item, priceBRL: total/qty, qty}]);
+    };
+    document.getElementById('qtyMinus').onclick = ()=>{ qtyInput.value = Math.max(1, (parseInt(qtyInput.value)||1) - 1); refreshPrice(); };
+    document.getElementById('qtyPlus').onclick = ()=>{ qtyInput.value = Math.min(qtyMax, (parseInt(qtyInput.value)||1) + 1); refreshPrice(); };
     qtyInput.addEventListener('change', ()=>{
       qtyInput.value = Math.min(qtyMax, Math.max(1, parseInt(qtyInput.value)||1));
+      refreshPrice();
     });
     document.getElementById('addCartBtn').onclick = ()=>{
-      addToCart(item, parseInt(qtyInput.value)||1);
+      const qty = parseInt(qtyInput.value)||1;
+      addToCart(item, qty, tieredPrice(item, qty)/qty);
       closeModal();
     };
-    document.getElementById('buyNowLink').href = waLink([{...item, qty: parseInt(qtyInput.value)||1}]);
+    refreshPrice();
   } else {
     document.getElementById('askLink').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá! Vi o item "'+item.name+'" no site e queria saber se tem disponível.')}`;
   }
@@ -475,10 +498,16 @@ function saveCart(){
   localStorage.setItem('shnft_cart', JSON.stringify(cart));
   renderCart();
 }
-function addToCart(item, qty){
+function addToCart(item, qty, unitPriceBRL){
+  const unitPrice = unitPriceBRL != null ? unitPriceBRL : item.priceBRL;
   const existing = cart.find(c=>c.code===item.code);
-  if (existing) existing.qty += qty;
-  else cart.push({code:item.code, name:item.name, img:item.img, category:item.category, priceBRL:item.priceBRL, qty});
+  if (existing){
+    // média ponderada entre o que já estava no carrinho e a nova leva (preços podem variar por unidade)
+    existing.priceBRL = (existing.priceBRL*existing.qty + unitPrice*qty) / (existing.qty + qty);
+    existing.qty += qty;
+  } else {
+    cart.push({code:item.code, name:item.name, img:item.img, category:item.category, priceBRL:unitPrice, qty});
+  }
   saveCart();
   showToast(`${item.name} adicionado ao carrinho`);
 }

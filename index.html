@@ -110,9 +110,10 @@
 
   .look-bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 20px;display:none;align-items:center;gap:16px;z-index:55;box-shadow:0 -4px 16px rgba(0,0,0,.3)}
   .look-bar.show{display:flex}
-  .look-thumbs{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0}
+  .look-thumbs{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;min-width:60px}
   .look-thumbs img, .look-thumbs svg{width:40px;height:40px;object-fit:contain;background:#0e1326;border-radius:8px;border:1px solid var(--border);flex-shrink:0}
-  .look-info{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;font-size:12px;color:var(--muted)}
+  .look-info{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;font-size:12px;color:var(--muted);flex-shrink:0}
+  .look-bar .btn{flex-shrink:0}
   .look-info strong{font-size:16px;color:var(--accent2)}
   @media (max-width:560px){
     .look-bar{flex-wrap:wrap;padding:10px 12px}

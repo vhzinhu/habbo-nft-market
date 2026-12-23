@@ -105,20 +105,43 @@
   .view-tab{padding:9px 18px;border-radius:10px 10px 0 0;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border:1px solid transparent}
   .view-tab.active{color:var(--text);background:var(--card);border-color:var(--border);border-bottom-color:var(--card)}
 
-  .pick-btn{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:999px;background:rgba(8,11,20,.82);border:1px solid var(--border);color:var(--text);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
-  .pick-btn.picked{background:var(--accent);border-color:var(--accent);color:#fff}
-
-  .look-bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 20px;display:none;align-items:center;gap:16px;z-index:55;box-shadow:0 -4px 16px rgba(0,0,0,.3)}
-  .look-bar.show{display:flex}
-  .look-thumbs{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;min-width:60px;height:40px}
-  .look-thumb{width:40px;height:40px;flex-shrink:0;background:#0e1326;border-radius:8px;border:1px solid var(--border)}
-  .look-info{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;font-size:12px;color:var(--muted);flex-shrink:0}
-  .look-bar .btn{flex-shrink:0;width:auto;display:inline-block;margin-bottom:0;white-space:nowrap}
-  .look-info strong{font-size:16px;color:var(--accent2)}
-  @media (max-width:560px){
-    .look-bar{flex-wrap:wrap;padding:10px 12px}
-    .look-thumbs{order:3;width:100%;flex:none}
-  }
+  /* Guarda-roupa / provador de visual clássico */
+  .wr-layout{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
+  @media (max-width:860px){ .wr-layout{grid-template-columns:1fr} }
+  .wr-preview-col{position:sticky;top:90px;display:flex;flex-direction:column;gap:12px}
+  @media (max-width:860px){ .wr-preview-col{position:static} }
+  .wr-preview-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:220px}
+  .wr-avatar{image-rendering:pixelated;min-height:170px}
+  .wr-rotate{background:var(--bg2);border:1px solid var(--border);color:var(--text);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;flex-shrink:0}
+  .wr-rotate:hover{background:var(--card-hover)}
+  .wr-gender-toggle{display:flex;gap:8px}
+  .wr-gender-btn{flex:1;background:var(--card);border:1px solid var(--border);color:var(--muted);padding:8px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600}
+  .wr-gender-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .wr-actions{display:flex;gap:8px}
+  .wr-actions input{flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--text);font-size:13px}
+  .wr-actions .btn{margin-bottom:0;white-space:nowrap;width:auto;padding:8px 14px;font-size:13px}
+  .wr-code-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .wr-code-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+  .wr-code-box code{display:block;font-size:12px;word-break:break-all;color:var(--accent2);margin-bottom:8px;line-height:1.5}
+  .wr-code-box .btn{width:100%}
+  .wr-group-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .wr-group-tab{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600}
+  .wr-group-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .wr-type-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:12px}
+  .wr-type-tab{background:transparent;border:1px solid var(--border);color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12.5px}
+  .wr-type-tab.active{background:var(--card);color:var(--text);border-color:var(--accent2)}
+  .wr-colors{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .wr-color-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .wr-color-label{font-size:11.5px;color:var(--muted);margin-right:4px}
+  .wr-swatch-color{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);cursor:pointer;padding:0}
+  .wr-swatch-color.active{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+  .wr-swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;max-height:60vh;overflow-y:auto;padding-right:4px}
+  .wr-swatch{background:var(--card);border:2px solid var(--border);border-radius:10px;cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center;aspect-ratio:1;position:relative}
+  .wr-swatch:hover{border-color:var(--muted)}
+  .wr-swatch.selected{border-color:var(--accent);background:var(--card-hover)}
+  .wr-swatch img{max-width:100%;max-height:100%;image-rendering:pixelated}
+  .wr-swatch.wr-none{color:var(--muted);font-size:12px;text-align:center}
+  .wr-hint{color:var(--muted);font-size:13px;padding:30px 10px;text-align:center}
 </style>
 </head>
 <body>
@@ -154,6 +177,41 @@
     <div class="stats" id="statsLine"></div>
   </div>
   <div class="grid" id="grid"></div>
+
+  <div id="wardrobeView" style="display:none">
+    <div class="wr-layout">
+      <div class="wr-preview-col">
+        <div class="wr-preview-card">
+          <button class="wr-rotate" id="wrRotateLeft" title="Girar">‹</button>
+          <img class="wr-avatar" id="wrAvatarImg" alt="Visual montado">
+          <button class="wr-rotate" id="wrRotateRight" title="Girar">›</button>
+        </div>
+        <div class="wr-gender-toggle">
+          <button class="wr-gender-btn active" data-g="M">Masculino</button>
+          <button class="wr-gender-btn" data-g="F">Feminino</button>
+        </div>
+        <div class="wr-actions">
+          <input id="wrCopyUserInput" placeholder="Nome de um usuário do Habbo...">
+        </div>
+        <div class="wr-actions">
+          <button class="btn btn-outline" id="wrCopyUserBtn">Copiar do Habbo</button>
+          <button class="btn btn-outline" id="wrResetBtn">Visual padrão</button>
+        </div>
+        <button class="btn btn-primary" id="wrShareBtn">Compartilhar visual</button>
+        <div class="wr-code-box">
+          <div class="wr-code-label">Código do visual</div>
+          <code id="wrFigureCode"></code>
+          <button class="btn btn-outline" id="wrCopyCodeBtn">Copiar código</button>
+        </div>
+      </div>
+      <div class="wr-picker-col">
+        <div class="wr-group-tabs" id="wrGroupTabs"></div>
+        <div class="wr-type-tabs" id="wrTypeTabs"></div>
+        <div class="wr-colors" id="wrColors"></div>
+        <div class="wr-swatch-grid" id="wrSwatchGrid"></div>
+      </div>
+    </div>
+  </div>
 </main>
 
 <footer id="footerNote">Catálogo de itens reais do Habbo NFT Market (Immutable zkEVM) — Furni, Clothes, Pets, Tokens e Add-ons. Preços convertidos de ETH para reais por uma taxa fixa. Ordenado na mesma sequência de exibição do site original.</footer>
@@ -176,16 +234,6 @@
   </div>
 </div>
 
-<div class="look-bar" id="lookBar">
-  <div class="look-thumbs" id="lookThumbs"></div>
-  <div class="look-info">
-    <span id="lookCount">0 peças</span>
-    <strong id="lookTotal">R$ 0,00</strong>
-  </div>
-  <button class="btn btn-outline" id="lookClearBtn">Limpar</button>
-  <a class="btn btn-primary" id="lookBuyLink" target="_blank" rel="noopener">Comprar visual pelo WhatsApp</a>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -197,7 +245,6 @@ let CATALOG = [];
 let META = {};
 let state = { category:"all", query:"", sort:"newest", view:"catalog" };
 let cart = JSON.parse(localStorage.getItem("shnft_cart") || "[]");
-let look = JSON.parse(localStorage.getItem("shnft_look") || "[]"); // codes das peças escolhidas pro visual
 
 const fmtBRL = v => v==null ? null : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
@@ -333,7 +380,6 @@ async function refreshLive(){
     applyLiveData(agg);
     try{ localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ts:Date.now(), agg})); }catch(e){}
     render();
-    renderLook();
     updateFooter('ao vivo');
   }catch(e){
     console.error('live refresh failed', e);
@@ -368,7 +414,6 @@ async function loadCatalog(){
   }catch(e){}
   updateFooter(usedCache ? 'em cache (poucos minutos)' : 'estáticos (carregando ao vivo...)');
   render();
-  renderLook();
 
   refreshLive();
   setInterval(refreshLive, LIVE_REFRESH_MS);
@@ -395,7 +440,6 @@ function placeholderIcon(item, color){
 }
 
 function matchesFilters(item){
-  if (state.view === "wardrobe") return item.category === "clothes" && (!state.query || item.name.toLowerCase().includes(state.query.toLowerCase()));
   if (state.category !== "all" && item.category !== state.category) return false;
   if (state.query && !item.name.toLowerCase().includes(state.query.toLowerCase())) return false;
   return true;
@@ -440,11 +484,9 @@ function render(){
     const priceHtml = item.priceBRL != null
       ? `<span class="price">${fmtBRL(item.priceBRL)}</span>`
       : `<span class="price none">Sem oferta ativa</span>`;
-    const picked = state.view === "wardrobe" && look.includes(item.code);
     return `<div class="card" data-idx="${idx}">
       <div class="imgwrap">
         <span class="rarity-tag" style="color:${color};border-color:${color}66">${CAT_LABELS[item.category]||item.category}</span>
-        ${state.view === "wardrobe" ? `<button class="pick-btn${picked ? ' picked':''}" data-code="${item.code}" title="Adicionar/remover do visual">${picked ? '✓' : '+'}</button>` : ''}
         ${itemVisual(item, 92)}
       </div>
       <div class="info">
@@ -457,30 +499,6 @@ function render(){
   grid.querySelectorAll('.card').forEach(el=>{
     el.addEventListener('click', ()=> openModal(parseInt(el.dataset.idx)));
   });
-  grid.querySelectorAll('.pick-btn').forEach(btn=>{
-    btn.addEventListener('click', (e)=>{ e.stopPropagation(); toggleLook(btn.dataset.code); });
-  });
-}
-
-function toggleLook(code){
-  const i = look.indexOf(code);
-  if (i >= 0) look.splice(i, 1); else look.push(code);
-  localStorage.setItem('shnft_look', JSON.stringify(look));
-  render();
-  renderLook();
-}
-
-function renderLook(){
-  const bar = document.getElementById('lookBar');
-  const items = look.map(code => CATALOG.find(i=>i.code===code)).filter(Boolean);
-  if (!items.length){ bar.classList.remove('show'); document.body.style.paddingBottom = ''; return; }
-  bar.classList.add('show');
-  document.body.style.paddingBottom = '76px';
-  document.getElementById('lookThumbs').innerHTML = items.map(i=>`<div class="look-thumb">${itemVisual(i, 40)}</div>`).join('');
-  document.getElementById('lookCount').textContent = `${items.length} peça(s)`;
-  const total = items.reduce((s,i)=> s + (i.priceBRL||0), 0);
-  document.getElementById('lookTotal').textContent = fmtBRL(total);
-  document.getElementById('lookBuyLink').href = waLink(items.map(i=>({...i, qty:1})));
 }
 
 function openModal(idx){
@@ -626,6 +644,307 @@ function showToast(msg){
   window.__toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
 }
 
+/* ===================== Guarda-Roupa: provador de visual clássico ===================== */
+const HABBO_IMAGING = "https://www.habbo.com.br/habbo-imaging/avatarimage";
+const HABBO_USER_API = "https://www.habbo.com.br/api/public/users";
+const SETTYPE_ORDER = ['hd','hr','ch','cc','lg','sh','ha','he','ea','fa','ca','wa','cp','pt','mc'];
+const MANDATORY_TYPES = ['hd','hr','ch','lg'];
+const WR_GROUPS = [
+  {id:'cabeca', label:'Cabeça', types:[
+    {t:'hd', label:'Rosto e Corpo'}, {t:'hr', label:'Cabelo'}, {t:'ha', label:'Chapéu'},
+    {t:'he', label:'Acessório de Cabeça'}, {t:'ea', label:'Óculos'}, {t:'fa', label:'Acessório Facial'}
+  ]},
+  {id:'tronco', label:'Tronco', types:[
+    {t:'ch', label:'Camisa'}, {t:'cc', label:'Casaco'}, {t:'cp', label:'Estampa'}, {t:'ca', label:'Acessório de Peito'}
+  ]},
+  {id:'pernas', label:'Pernas', types:[
+    {t:'lg', label:'Calça'}, {t:'sh', label:'Sapato'}
+  ]},
+  {id:'extras', label:'Extras', types:[
+    {t:'wa', label:'Cinto'}, {t:'pt', label:'Extra 1'}, {t:'mc', label:'Extra 2'}
+  ]}
+];
+const TYPE_LABELS = Object.fromEntries(WR_GROUPS.flatMap(g=>g.types).map(x=>[x.t,x.label]));
+
+let WARDROBE = null;
+let wrLoadPromise = null;
+let wrInited = false;
+let wrState = { gender:'M', direction:4, figure:{} };
+let wrGroup = WR_GROUPS[0].id;
+let wrType = WR_GROUPS[0].types[0].t;
+
+function loadWrState(){
+  try{
+    const saved = JSON.parse(localStorage.getItem('shnft_wardrobe_v1') || 'null');
+    if (saved && saved.figure) wrState = saved;
+  }catch(e){}
+}
+function saveWrState(){
+  try{ localStorage.setItem('shnft_wardrobe_v1', JSON.stringify(wrState)); }catch(e){}
+}
+
+function parseFigureString(str){
+  const fig = {};
+  for (const seg of (str||'').split('.')){
+    const bits = seg.split('-');
+    if (bits.length < 2) continue;
+    const t = bits[0];
+    const id = parseInt(bits[1], 10);
+    if (!t || isNaN(id)) continue;
+    fig[t] = {id, colors: bits.slice(2).filter(Boolean)};
+  }
+  return fig;
+}
+function buildFigureString(fig){
+  const parts = [];
+  for (const t of SETTYPE_ORDER){
+    const e = fig[t];
+    if (!e) continue;
+    let s = `${t}-${e.id}`;
+    if (e.colors && e.colors.length) s += '-' + e.colors.join('-');
+    parts.push(s);
+  }
+  return parts.join('.');
+}
+
+function wrGetSet(type, id){
+  const info = WARDROBE.settypes[type];
+  if (!info) return null;
+  return info.sets.find(s=>s.id===id) || null;
+}
+function wrSetsFor(type, gender){
+  const info = WARDROBE.settypes[type];
+  if (!info) return [];
+  return info.sets.filter(s=>s.g===gender || s.g==='U');
+}
+function wrPalette(type){
+  const info = WARDROBE.settypes[type];
+  return (info && WARDROBE.palettes[info.paletteid]) || [];
+}
+function wrDefaultColors(type, setObj){
+  if (!setObj || !setObj.nc) return [];
+  const pal = wrPalette(type);
+  const first = pal.find(c=>c.sel) || pal[0];
+  const id = first ? first.id : '1';
+  return Array(setObj.nc).fill(id);
+}
+function wrDefaultFigure(gender){
+  const fig = {};
+  for (const t of MANDATORY_TYPES.concat(['sh'])){
+    const set = wrSetsFor(t, gender)[0];
+    if (set) fig[t] = {id:set.id, colors: wrDefaultColors(t, set)};
+  }
+  return fig;
+}
+
+async function loadWardrobeData(){
+  if (WARDROBE) return WARDROBE;
+  if (!wrLoadPromise){
+    wrLoadPromise = fetch('wardrobe.json', {cache:'no-cache'})
+      .then(r=>r.json())
+      .then(j=>{ WARDROBE = j; return j; });
+  }
+  return wrLoadPromise;
+}
+
+function wrFigureUrl(fig, gender, size, direction){
+  const figStr = buildFigureString(fig);
+  return `${HABBO_IMAGING}?figure=${encodeURIComponent(figStr)}&gender=${gender}&size=${size}&direction=${direction}&head_direction=${direction}&action=std&gesture=sml`;
+}
+
+function renderWrPreview(){
+  const img = document.getElementById('wrAvatarImg');
+  img.src = wrFigureUrl(wrState.figure, wrState.gender, 'l', wrState.direction);
+  document.getElementById('wrFigureCode').textContent = buildFigureString(wrState.figure);
+  document.querySelectorAll('.wr-gender-btn').forEach(b=> b.classList.toggle('active', b.dataset.g===wrState.gender));
+}
+
+function renderWrGroupTabs(){
+  document.getElementById('wrGroupTabs').innerHTML = WR_GROUPS.map(g=>
+    `<div class="wr-group-tab${g.id===wrGroup?' active':''}" data-g="${g.id}">${g.label}</div>`
+  ).join('');
+  document.querySelectorAll('.wr-group-tab').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      wrGroup = el.dataset.g;
+      wrType = WR_GROUPS.find(g=>g.id===wrGroup).types[0].t;
+      renderWrGroupTabs(); renderWrTypeTabs(); renderWrColors(); renderWrSwatches();
+    });
+  });
+}
+function renderWrTypeTabs(){
+  const group = WR_GROUPS.find(g=>g.id===wrGroup);
+  document.getElementById('wrTypeTabs').innerHTML = group.types.map(x=>
+    `<div class="wr-type-tab${x.t===wrType?' active':''}" data-t="${x.t}">${x.label}</div>`
+  ).join('');
+  document.querySelectorAll('.wr-type-tab').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      wrType = el.dataset.t;
+      renderWrTypeTabs(); renderWrColors(); renderWrSwatches();
+    });
+  });
+}
+function renderWrColors(){
+  const wrap = document.getElementById('wrColors');
+  const current = wrState.figure[wrType];
+  if (!current || !current.colors || !current.colors.length){
+    wrap.innerHTML = '';
+    return;
+  }
+  const pal = wrPalette(wrType);
+  wrap.innerHTML = current.colors.map((colorId, slot)=>
+    `<div class="wr-color-group" data-slot="${slot}">
+      ${current.colors.length > 1 ? `<span class="wr-color-label">Cor ${slot+1}</span>` : ''}
+      ${pal.filter(c=>c.sel).map(c=>
+        `<button class="wr-swatch-color${c.id===colorId?' active':''}" data-slot="${slot}" data-color="${c.id}" style="background:#${c.hex}" title="${c.hex}"></button>`
+      ).join('')}
+    </div>`
+  ).join('');
+  wrap.querySelectorAll('.wr-swatch-color').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const slot = +btn.dataset.slot;
+      wrState.figure[wrType].colors[slot] = btn.dataset.color;
+      saveWrState();
+      renderWrColors();
+      renderWrPreview();
+    });
+  });
+}
+function renderWrSwatches(){
+  const grid = document.getElementById('wrSwatchGrid');
+  const sets = wrSetsFor(wrType, wrState.gender);
+  if (!sets.length){
+    grid.innerHTML = '<div class="wr-hint">Nenhuma peça disponível nessa categoria.</div>';
+    return;
+  }
+  const current = wrState.figure[wrType];
+  const base = {...wrState.figure};
+  delete base[wrType];
+  const tiles = [];
+  if (!MANDATORY_TYPES.includes(wrType)){
+    tiles.push(`<div class="wr-swatch wr-none${!current?' selected':''}" data-none="1">Nenhum</div>`);
+  }
+  for (const s of sets){
+    const previewFig = {...base, [wrType]: {id:s.id, colors: wrDefaultColors(wrType, s)}};
+    const url = wrFigureUrl(previewFig, wrState.gender, 's', 2);
+    tiles.push(`<div class="wr-swatch${current && current.id===s.id?' selected':''}" data-id="${s.id}"><img src="${url}" loading="lazy" decoding="async" alt=""></div>`);
+  }
+  grid.innerHTML = tiles.join('');
+  grid.querySelectorAll('.wr-swatch[data-id]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const id = +el.dataset.id;
+      const set = wrGetSet(wrType, id);
+      const prevColors = (wrState.figure[wrType] && wrState.figure[wrType].colors.length === (set.nc||0)) ? wrState.figure[wrType].colors : wrDefaultColors(wrType, set);
+      wrState.figure[wrType] = {id, colors: prevColors};
+      saveWrState();
+      renderWrSwatches();
+      renderWrColors();
+      renderWrPreview();
+    });
+  });
+  grid.querySelectorAll('.wr-swatch.wr-none').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      delete wrState.figure[wrType];
+      saveWrState();
+      renderWrSwatches();
+      renderWrColors();
+      renderWrPreview();
+    });
+  });
+}
+
+async function initWardrobe(){
+  await loadWardrobeData();
+  if (!wrInited){
+    loadWrState();
+    const params = new URLSearchParams(location.search);
+    const sharedVisual = params.get('visual');
+    if (sharedVisual){
+      wrState.gender = (params.get('g') === 'F') ? 'F' : 'M';
+      wrState.figure = parseFigureString(sharedVisual);
+      saveWrState();
+    }
+    if (!wrState.figure || !Object.keys(wrState.figure).length){
+      wrState.figure = wrDefaultFigure(wrState.gender);
+      saveWrState();
+    }
+    wrInited = true;
+  }
+  renderWrGroupTabs();
+  renderWrTypeTabs();
+  renderWrColors();
+  renderWrSwatches();
+  renderWrPreview();
+}
+
+document.getElementById('wrRotateLeft').addEventListener('click', ()=>{
+  wrState.direction = (wrState.direction + 7) % 8;
+  renderWrPreview();
+});
+document.getElementById('wrRotateRight').addEventListener('click', ()=>{
+  wrState.direction = (wrState.direction + 1) % 8;
+  renderWrPreview();
+});
+document.querySelectorAll('.wr-gender-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    if (btn.dataset.g === wrState.gender) return;
+    wrState.gender = btn.dataset.g;
+    // troca cada peça escolhida por uma equivalente compatível com o novo gênero, quando possível
+    for (const t of Object.keys(wrState.figure)){
+      const cur = wrGetSet(t, wrState.figure[t].id);
+      if (cur && cur.g !== wrState.gender && cur.g !== 'U'){
+        const alt = wrSetsFor(t, wrState.gender)[0];
+        if (alt) wrState.figure[t] = {id:alt.id, colors: wrDefaultColors(t, alt)};
+        else delete wrState.figure[t];
+      }
+    }
+    saveWrState();
+    renderWrSwatches();
+    renderWrColors();
+    renderWrPreview();
+  });
+});
+document.getElementById('wrResetBtn').addEventListener('click', ()=>{
+  wrState.figure = wrDefaultFigure(wrState.gender);
+  saveWrState();
+  renderWrSwatches();
+  renderWrColors();
+  renderWrPreview();
+});
+document.getElementById('wrCopyUserBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('wrCopyUserInput').value.trim();
+  if (!name){ showToast('Digite um nome de usuário'); return; }
+  try{
+    const r = await fetch(`${HABBO_USER_API}?name=${encodeURIComponent(name)}`);
+    if (!r.ok) throw new Error('not found');
+    const j = await r.json();
+    if (!j.figureString) throw new Error('no figure');
+    const fig = parseFigureString(j.figureString);
+    const hdSet = fig.hd && wrGetSet('hd', fig.hd.id);
+    if (hdSet && (hdSet.g === 'M' || hdSet.g === 'F')) wrState.gender = hdSet.g;
+    wrState.figure = fig;
+    saveWrState();
+    renderWrGroupTabs(); renderWrTypeTabs(); renderWrColors(); renderWrSwatches(); renderWrPreview();
+    showToast(`Visual de ${name} copiado!`);
+  }catch(e){
+    showToast(`Não encontrei o usuário "${name}"`);
+  }
+});
+document.getElementById('wrShareBtn').addEventListener('click', async ()=>{
+  const url = new URL(location.href);
+  url.search = '';
+  url.searchParams.set('visual', buildFigureString(wrState.figure));
+  url.searchParams.set('g', wrState.gender);
+  const link = url.toString();
+  try{ await navigator.clipboard.writeText(link); showToast('Link do visual copiado!'); }
+  catch(e){ showToast(link); }
+});
+document.getElementById('wrCopyCodeBtn').addEventListener('click', async ()=>{
+  const code = buildFigureString(wrState.figure);
+  try{ await navigator.clipboard.writeText(code); showToast('Código copiado!'); }
+  catch(e){ showToast(code); }
+});
+/* ===================== fim Guarda-Roupa ===================== */
+
 document.getElementById('cartBtn').addEventListener('click', ()=>{
   document.getElementById('cartPanel').classList.add('show');
   document.getElementById('scrim').classList.add('show');
@@ -662,19 +981,20 @@ document.querySelectorAll('.view-tab').forEach(tab=>{
     document.querySelectorAll('.view-tab').forEach(t=>t.classList.remove('active'));
     tab.classList.add('active');
     state.view = tab.dataset.view;
-    document.getElementById('categoryFilters').style.display = state.view === 'wardrobe' ? 'none' : '';
-    render();
+    const isWardrobe = state.view === 'wardrobe';
+    document.getElementById('categoryFilters').style.display = isWardrobe ? 'none' : '';
+    document.getElementById('grid').style.display = isWardrobe ? 'none' : '';
+    document.getElementById('wardrobeView').style.display = isWardrobe ? '' : 'none';
+    if (isWardrobe) initWardrobe();
   });
 });
-document.getElementById('lookClearBtn').addEventListener('click', ()=>{
-  look = [];
-  localStorage.setItem('shnft_look', '[]');
-  render();
-  renderLook();
-});
 renderCart();
-renderLook();
 loadCatalog();
+
+// Se a URL já vier com um visual compartilhado (?visual=...), abre direto na aba Guarda-Roupa.
+if (new URLSearchParams(location.search).get('visual')){
+  document.querySelector('.view-tab[data-view="wardrobe"]').click();
+}
 </script>
 </body>
 </html>

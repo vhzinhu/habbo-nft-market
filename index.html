@@ -135,12 +135,14 @@
   .wr-color-label{font-size:11.5px;color:var(--muted);margin-right:4px}
   .wr-swatch-color{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);cursor:pointer;padding:0}
   .wr-swatch-color.active{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
-  .wr-swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;max-height:60vh;overflow-y:auto;padding-right:4px}
-  .wr-swatch{background:var(--card);border:2px solid var(--border);border-radius:10px;cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center;aspect-ratio:1;position:relative}
+  .wr-swatch-grid{display:flex;flex-wrap:wrap;gap:8px;max-height:60vh;overflow-y:auto;padding-right:4px}
+  .wr-swatch{background:var(--card);border:2px solid var(--border);border-radius:8px;cursor:pointer;position:relative;image-rendering:pixelated;flex:0 0 auto}
   .wr-swatch:hover{border-color:var(--muted)}
-  .wr-swatch.selected{border-color:var(--accent);background:var(--card-hover)}
-  .wr-swatch img{max-width:100%;max-height:100%;image-rendering:pixelated}
-  .wr-swatch.wr-none{color:var(--muted);font-size:12px;text-align:center}
+  .wr-swatch.selected{border-color:var(--accent);background:var(--card-hover);box-shadow:0 0 0 1px var(--accent)}
+  .wr-swatch.wr-none{color:var(--muted);font-size:10px;text-align:center;display:flex;align-items:center;justify-content:center;background-image:none !important}
+  .wr-selected-info{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+  .wr-selected-name{font-weight:600}
+  .wr-selected-price{color:var(--accent);font-weight:700;white-space:nowrap}
   .wr-hint{color:var(--muted);font-size:13px;padding:30px 10px;text-align:center}
 </style>
 </head>
@@ -208,6 +210,7 @@
         <div class="wr-group-tabs" id="wrGroupTabs"></div>
         <div class="wr-type-tabs" id="wrTypeTabs"></div>
         <div class="wr-colors" id="wrColors"></div>
+        <div class="wr-selected-info" id="wrSelectedInfo" style="display:none"></div>
         <div class="wr-swatch-grid" id="wrSwatchGrid"></div>
       </div>
     </div>
@@ -666,7 +669,33 @@ const WR_GROUPS = [
 ];
 const TYPE_LABELS = Object.fromEntries(WR_GROUPS.flatMap(g=>g.types).map(x=>[x.t,x.label]));
 
+// Recortes (em pixels da imagem habbo-imaging size=l, 128x220) de cada região do boneco,
+// medidos manualmente, pra mostrar só a parte relevante de cada categoria nas miniaturas.
+const WR_CROP = {
+  head:  {x:25, y:8,   w:78,  h:88},
+  torso: {x:12, y:95,  w:104, h:80},
+  legs:  {x:18, y:168, w:92,  h:38},
+  shoes: {x:18, y:198, w:92,  h:22}
+};
+const WR_CROP_GROUP = {
+  hd:'head', hr:'head', ha:'head', he:'head', ea:'head', fa:'head',
+  ch:'torso', cc:'torso', cp:'torso', ca:'torso', wa:'torso',
+  lg:'legs', sh:'shoes',
+  pt:'torso', mc:'torso'
+};
+const WR_TILE_W = 60;
+function wrCropStyleFor(type){
+  const r = WR_CROP[WR_CROP_GROUP[type] || 'torso'];
+  const zoom = WR_TILE_W / r.w;
+  return {
+    tileH: Math.round(r.h * zoom),
+    bgW: Math.round(128 * zoom), bgH: Math.round(220 * zoom),
+    bgX: Math.round(r.x * zoom), bgY: Math.round(r.y * zoom)
+  };
+}
+
 let WARDROBE = null;
+let WARDROBE_PRICES = null;
 let wrLoadPromise = null;
 let wrInited = false;
 let wrState = { gender:'M', direction:4, figure:{} };
@@ -762,6 +791,27 @@ async function loadWardrobeData(){
   }
   return wrLoadPromise;
 }
+// Catálogo opcional de preços (moedas/reais) das peças clássicas. Enquanto o arquivo
+// não existir, as peças aparecem sem preço cadastrado — nada é inventado.
+async function loadWardrobePrices(){
+  if (WARDROBE_PRICES) return WARDROBE_PRICES;
+  try{
+    const r = await fetch('wardrobe_prices.json', {cache:'no-cache'});
+    if (r.ok) WARDROBE_PRICES = await r.json();
+  }catch(e){}
+  return WARDROBE_PRICES;
+}
+function wrItemLabel(set){
+  return set.n || `Peça clássica #${set.id}`;
+}
+function wrPriceLabel(set){
+  const p = WARDROBE_PRICES && WARDROBE_PRICES[String(set.id)];
+  if (p){
+    if (p.brl != null) return fmtBRL(p.brl);
+    if (p.coins != null) return `${p.coins.toLocaleString('pt-BR')} moedas`;
+  }
+  return 'Preço ainda não cadastrado';
+}
 
 function wrFigureUrl(fig, gender, size, direction){
   const figStr = buildFigureString(fig);
@@ -825,24 +875,34 @@ function renderWrColors(){
     });
   });
 }
+function renderWrSelectedInfo(){
+  const box = document.getElementById('wrSelectedInfo');
+  const current = wrState.figure[wrType];
+  const set = current && wrGetSet(wrType, current.id);
+  if (!set){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = '';
+  box.innerHTML = `<span class="wr-selected-name">${wrItemLabel(set)}</span><span class="wr-selected-price">${wrPriceLabel(set)}</span>`;
+}
 function renderWrSwatches(){
   const grid = document.getElementById('wrSwatchGrid');
   const sets = wrSetsFor(wrType, wrState.gender);
   if (!sets.length){
     grid.innerHTML = '<div class="wr-hint">Nenhuma peça disponível nessa categoria.</div>';
+    renderWrSelectedInfo();
     return;
   }
   const current = wrState.figure[wrType];
   const base = {...wrState.figure};
   delete base[wrType];
+  const {tileH, bgW, bgH, bgX, bgY} = wrCropStyleFor(wrType);
   const tiles = [];
   if (!MANDATORY_TYPES.includes(wrType)){
-    tiles.push(`<div class="wr-swatch wr-none${!current?' selected':''}" data-none="1">Nenhum</div>`);
+    tiles.push(`<div class="wr-swatch wr-none${!current?' selected':''}" data-none="1" style="width:${WR_TILE_W}px;height:${tileH}px">Nenhum</div>`);
   }
   for (const s of sets){
     const previewFig = {...base, [wrType]: {id:s.id, colors: wrDefaultColors(wrType, s)}};
-    const url = wrFigureUrl(previewFig, wrState.gender, 'm', 2);
-    tiles.push(`<div class="wr-swatch${current && current.id===s.id?' selected':''}" data-id="${s.id}"><img src="${url}" loading="lazy" decoding="async" alt=""></div>`);
+    const url = wrFigureUrl(previewFig, wrState.gender, 'l', 2);
+    tiles.push(`<div class="wr-swatch${current && current.id===s.id?' selected':''}" data-id="${s.id}" title="${wrItemLabel(s)}" style="width:${WR_TILE_W}px;height:${tileH}px;background-image:url('${url}');background-position:-${bgX}px -${bgY}px;background-size:${bgW}px ${bgH}px"></div>`);
   }
   grid.innerHTML = tiles.join('');
   grid.querySelectorAll('.wr-swatch[data-id]').forEach(el=>{
@@ -866,10 +926,12 @@ function renderWrSwatches(){
       renderWrPreview();
     });
   });
+  renderWrSelectedInfo();
 }
 
 async function initWardrobe(){
   await loadWardrobeData();
+  await loadWardrobePrices();
   if (!wrInited){
     loadWrState();
     const params = new URLSearchParams(location.search);

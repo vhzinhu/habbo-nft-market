@@ -31,6 +31,13 @@
   .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
   .stats{font-size:13px;color:var(--muted);margin-left:auto}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  @media (max-width:560px){
+    main{padding:14px 12px 50px}
+    .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+    .card .name{font-size:12.5px;min-height:32px}
+    .price{font-size:14px}
+    .card .info{padding:9px 10px 11px}
+  }
   .card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s;display:flex;flex-direction:column}
   .card:hover{transform:translateY(-3px);border-color:var(--accent)}
   .card .imgwrap{aspect-ratio:1;background:radial-gradient(circle at 50% 30%,#232b4a,#0e1326 70%);display:flex;align-items:center;justify-content:center;position:relative;padding:8px}

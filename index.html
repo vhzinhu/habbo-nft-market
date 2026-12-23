@@ -218,7 +218,7 @@ function applyLiveData(agg){
     }
     if (a.image){
       let img = a.image;
-      if (img && !/^https?:\/\//.test(img)) img = 'https://nft-tokens.habbo.com/collectibles/clothes/images/' + img;
+      if (img && !/^https?:\/\//.test(img)) img = `https://nft-tokens.habbo.com/collectibles/${item.category}/images/` + img;
       item.img = img;
     }
     item.totalSupply = a.totalSupply;

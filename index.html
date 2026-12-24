@@ -147,21 +147,24 @@
   .wr-swatch-color{width:24px;height:24px;border-radius:50%;border:2px solid var(--wr-border);cursor:pointer;padding:0}
   .wr-swatch-color.active{border-color:var(--wr-blue);box-shadow:0 0 0 2px var(--wr-blue)}
   .wr-swatch-grid{display:flex;flex-wrap:wrap;gap:14px 18px;max-height:62vh;overflow-y:auto;padding:14px 10px 14px 4px;scrollbar-width:thin;background:var(--wr-bg)}
-  .wr-swatch{background-color:transparent;border:2px solid transparent;border-radius:10px;cursor:pointer;position:relative;image-rendering:auto;flex:0 0 auto;background-repeat:no-repeat}
-  .wr-swatch:hover{border-color:var(--wr-border);background-color:var(--wr-soft)}
-  .wr-swatch.selected{border-color:var(--wr-blue);background-color:#e3f0fc;box-shadow:0 0 0 1px var(--wr-blue)}
-  .wr-swatch.wr-none{color:var(--wr-muted);font-size:11px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;background-image:none !important;border:2px dashed var(--wr-border)}
-  .wr-piece-tile img{width:100%;height:100%;object-fit:contain;image-rendering:auto;display:block;pointer-events:none}
+  .wr-swatch{background-color:#f4f6fa;background-image:repeating-conic-gradient(#edf0f6 0% 25%,#fbfcfe 0% 50%);background-size:10px 10px;border:2px solid transparent;border-radius:10px;cursor:pointer;position:relative;image-rendering:auto;flex:0 0 auto;background-repeat:repeat;overflow:hidden;box-sizing:border-box}
+  .wr-swatch:hover{border-color:var(--wr-border)}
+  .wr-swatch.selected{border-color:var(--wr-blue);box-shadow:0 0 0 1px var(--wr-blue)}
+  .wr-swatch.wr-none{color:var(--wr-muted);font-size:11px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;background-image:none !important;background-color:transparent;border:2px dashed var(--wr-border)}
+  .wr-piece-tile img{width:100%;height:100%;object-fit:contain;image-rendering:auto;display:block;pointer-events:none;position:relative;z-index:1;animation:wrFadeIn .18s ease-out}
+  @keyframes wrFadeIn{from{opacity:0}to{opacity:1}}
+  .wr-piece-tile.wr-loading::before{content:'';position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#dde4f0;animation:wrPulse 1s ease-in-out infinite}
+  @keyframes wrPulse{0%,100%{opacity:.45;transform:scale(.88)}50%{opacity:.95;transform:scale(1)}}
   .wr-selected-info{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--wr-soft);border:1px solid var(--wr-border);border-radius:10px;padding:8px 12px;margin:10px 0 2px;font-size:13px;color:var(--wr-text)}
   .wr-selected-name{font-weight:700}
   .wr-selected-price{color:var(--wr-orange);font-weight:800;white-space:nowrap}
   .wr-hint{color:var(--wr-muted);font-size:13px;padding:30px 10px;text-align:center}
   .wr-cabide-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 6px 2px}
-  .wr-cabide-chip{border:1px solid var(--wr-border);background:#fff;color:var(--wr-muted);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+  .wr-cabide-chip{border:1px solid var(--wr-border);background:#fff;color:var(--wr-muted);border-radius:999px;padding:4px 9px;min-height:28px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;gap:5px;align-items:center;justify-content:center}
+  .wr-cabide-chip svg{width:18px;height:18px;flex:0 0 auto;display:block}
   .wr-cabide-chip.active{color:var(--wr-text);border-color:var(--wr-blue);background:#e3f0fc}
-  .wr-cabide-badge{position:absolute;top:1px;left:1px;width:20px;height:20px;pointer-events:none}
+  .wr-cabide-badge{position:absolute;top:2px;left:2px;width:15px;height:15px;pointer-events:none;z-index:2;filter:drop-shadow(0 0 2px rgba(255,255,255,.9))}
   .wr-tile-price{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;font-weight:800;color:#7a4d00;background:rgba(255,243,205,.92);border-radius:0 0 8px 8px;text-align:center;padding:1px 0;pointer-events:none}
-  .wr-piece-tile{background-color:#f7f9fc}
   .wr-piece-tile.wr-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--wr-muted);font-size:9.5px;font-weight:700;text-align:center;padding:4px;line-height:1.15}
   .wr-feira-total{background:#fff8e1;border:1px solid #f0d48a;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#5d4300;line-height:1.45}
   .wr-feira-total b{font-size:14px}
@@ -720,12 +723,15 @@ const WR_CROP_GROUP = {
 };
 const WR_TILE_W = 72;
 function wrCropStyleFor(type){
+  // Tile quadrado com respiro: o recorte cabe em ~82% do tile, centrado,
+  // sem vazar pelas bordas (vale pro rosto flutuando do hd).
   const r = WR_CROP[WR_CROP_GROUP[type] || 'torso'];
-  const zoom = WR_TILE_W / r.w;
+  const zoom = Math.min((WR_TILE_W * 0.82) / r.w, (WR_TILE_W * 0.82) / r.h);
+  const offX = (WR_TILE_W - r.w * zoom) / 2, offY = (WR_TILE_W - r.h * zoom) / 2;
   return {
-    tileH: Math.round(r.h * zoom),
+    tileH: WR_TILE_W,
     bgW: Math.round(128 * zoom), bgH: Math.round(220 * zoom),
-    bgX: Math.round(r.x * zoom), bgY: Math.round(r.y * zoom)
+    bgX: Math.round(r.x * zoom - offX), bgY: Math.round(r.y * zoom - offY)
   };
 }
 
@@ -781,10 +787,12 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
       const baseIsSkin = skinColors.has((b.data[o] << 16) | (b.data[o+1] << 8) | b.data[o+2]);
       const isSkin = baseIsSkin && skinColors.has((a.data[o] << 16) | (a.data[o+1] << 8) | a.data[o+2]);
       const dist = Math.abs(a.data[o]-b.data[o]) + Math.abs(a.data[o+1]-b.data[o+1]) + Math.abs(a.data[o+2]-b.data[o+2]) + Math.abs(a.data[o+3]-b.data[o+3]);
-      if (!isSkin && dist > 36){
+      // Alpha binarizado: pixel semitransparente de borda vira halo/dithering
+      // sujo sobre o fundo do tile, então só entra pixel bem opaco.
+      if (!isSkin && dist > 40 && a.data[o+3] >= 160){
         mask[i] = 1;
         out.data[o] = a.data[o]; out.data[o+1] = a.data[o+1];
-        out.data[o+2] = a.data[o+2]; out.data[o+3] = a.data[o+3];
+        out.data[o+2] = a.data[o+2]; out.data[o+3] = 255;
       }
     }
     // Remove pontinhos isolados (olho/queixo/mão que mudam com a peça): ficam
@@ -823,17 +831,23 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
     if (maxX < 0){
       // Peça que o imaging não renderiza isolada (ex.: estampas clássicas
       // 3119-3128, óculos 1401): tile vazio, nunca o boneco inteiro.
-      const blank = document.createElement('canvas'); blank.width = 288; blank.height = 288;
+      const blank = document.createElement('canvas'); blank.width = 144; blank.height = 144;
       return blank.toDataURL('image/png');
     }
     const bw = maxX - minX + 1, bh = maxY - minY + 1;
-    const tile = document.createElement('canvas'); tile.width = 288; tile.height = 288;
+    // Canvas 144 = 2x o tile exibido (72px): a redução exata 2:1 no navegador
+    // deixa o pixel art limpo, sem borrão de upscale suavizado nem serrilhado.
+    // Normalização: a peça cabe numa caixa de 112px (56px exibidos, ~11% de
+    // respiro de cada lado), centrada; peça pequena é ampliada até essa caixa
+    // (teto de escala 5x pra não virar borrão), nunca vaza nem fica minúscula.
+    const tile = document.createElement('canvas'); tile.width = 144; tile.height = 144;
     const tctx = tile.getContext('2d');
-    const scale = Math.min(264 / bw, 264 / bh, 4);
-    tctx.imageSmoothingEnabled = true;
-    tctx.imageSmoothingQuality = 'high';
-    const dw = Math.round(bw * scale), dh = Math.round(bh * scale);
-    tctx.drawImage(cv, minX, minY, bw, bh, Math.round((288-dw)/2), Math.round((288-dh)/2), dw, dh);
+    const scale = Math.min(112 / bw, 112 / bh, 5);
+    // Ampliar pixel art: nearest (nítido). Reduzir peça grande: suaviza.
+    tctx.imageSmoothingEnabled = scale < 1;
+    if (scale < 1) tctx.imageSmoothingQuality = 'high';
+    const dw = Math.max(1, Math.round(bw * scale)), dh = Math.max(1, Math.round(bh * scale));
+    tctx.drawImage(cv, minX, minY, bw, bh, Math.round((144-dw)/2), Math.round((144-dh)/2), dw, dh);
     return tile.toDataURL('image/png');
   })();
   wrPieceCache.set(cacheKey, promise);
@@ -849,6 +863,7 @@ async function wrPaintPieceTiles(grid){
       try{
         const src = await wrPieceOnlyDataUrl(el.dataset.pieceUrl, el.dataset.baseUrl);
         if (!el.isConnected) return;
+        el.classList.remove('wr-loading');
         el.querySelectorAll('img,.wr-empty-label').forEach(n=>n.remove());
         if (src.length < 1500){
           // Peça que o imaging não renderiza isolada: cabide + nome, sem buraco branco.
@@ -864,6 +879,7 @@ async function wrPaintPieceTiles(grid){
         }
       }catch(e){
         // Sem CORS/canvas: placeholder com nome, nunca o boneco/rosto inteiro.
+        el.classList.remove('wr-loading');
         if (el.isConnected && !el.querySelector('.wr-empty-label')){
           el.classList.add('wr-empty');
           const lab = document.createElement('span');
@@ -1193,7 +1209,7 @@ function renderWrGroupTabs(){
     el.addEventListener('click', ()=>{
       wrGroup = el.dataset.g;
       wrType = WR_GROUPS.find(g=>g.id===wrGroup).types[0].t;
-      renderWrGroupTabs(); renderWrTypeTabs(); renderWrColors(); renderWrSwatches();
+      renderWrGroupTabs(); renderWrTypeTabs(); renderWrColors(); renderWrSwatches(true);
     });
   });
 }
@@ -1205,7 +1221,7 @@ function renderWrTypeTabs(){
   document.querySelectorAll('.wr-type-tab').forEach(el=>{
     el.addEventListener('click', ()=>{
       wrType = el.dataset.t;
-      renderWrTypeTabs(); renderWrColors(); renderWrSwatches();
+      renderWrTypeTabs(); renderWrColors(); renderWrSwatches(true);
     });
   });
 }
@@ -1252,7 +1268,7 @@ function renderWrCabideBar(){
     `<button class="wr-cabide-chip${wrCabideFilter===k?' active':''}" data-cabide="${k}" title="${k==='todos'?'Todos':WR_CABIDES[k].label}">${k!=='todos'&&WR_CABIDES[k].cor?wrCabideIcon(k).replace('wr-cabide-badge',''):''}${label}</button>`
   ).join('');
   bar.querySelectorAll('.wr-cabide-chip').forEach(chip=>{
-    chip.addEventListener('click', ()=>{ wrCabideFilter = chip.dataset.cabide; renderWrSwatches(); });
+    chip.addEventListener('click', ()=>{ wrCabideFilter = chip.dataset.cabide; renderWrSwatches(true); });
   });
 }
 function renderWrFeiraTotal(){
@@ -1278,7 +1294,7 @@ function renderWrFeiraTotal(){
   box.style.display='';
   box.innerHTML = comPreco ? `<b>valor do visual: ${oferta.toLocaleString('pt-BR')}c</b>` : '';
 }
-function renderWrSwatches(){
+function renderWrSwatches(resetScroll){
   renderWrCabideBar();
   renderWrFeiraTotal();
   const grid = document.getElementById('wrSwatchGrid');
@@ -1286,6 +1302,7 @@ function renderWrSwatches(){
   if (wrCabideFilter !== 'todos') sets = sets.filter(s=>wrCabideOf(s)===wrCabideFilter);
   if (!sets.length){
     grid.innerHTML = '<div class="wr-hint">Nenhuma peça disponível nessa categoria.</div>';
+    if (resetScroll) grid.scrollTop = 0;
     renderWrSelectedInfo();
     return;
   }
@@ -1308,7 +1325,7 @@ function renderWrSwatches(){
       // Rosto e Corpo: exceção, miniatura recortada do boneco sem cabelo/chapéu.
       const previewFig = {...base, hd: {id:s.id, colors: wrDefaultColors('hd', s)}};
       const url = wrFigureUrl(previewFig, wrState.gender, 'l', 2);
-      tiles.push(`<div class="wr-swatch${current && current.id===s.id?' selected':''}" data-id="${s.id}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${tileH}px;background-image:url('${url}');background-position:-${bgX}px -${bgY}px;background-size:${bgW}px ${bgH}px">${wrCabideIcon(wrCabideOf(s))}</div>`);
+      tiles.push(`<div class="wr-swatch${current && current.id===s.id?' selected':''}" data-id="${s.id}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${tileH}px;background-image:url('${url}');background-repeat:no-repeat;background-position:-${bgX}px -${bgY}px;background-size:${bgW}px ${bgH}px">${wrCabideIcon(wrCabideOf(s))}</div>`);
       continue;
     }
     // Só a peça, sem boneco: figure só com esse tipo e máscara por diferença
@@ -1326,9 +1343,10 @@ function renderWrSwatches(){
     const url = wrFigureUrl(pieceFig, wrState.gender, 'l', 2);
     const baseUrl = wrFigureUrl(baseFig, wrState.gender, 'l', 2);
     const precoTile = '';
-    tiles.push(`<div class="wr-swatch wr-piece-tile${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-piece-url="${url}" data-base-url="${baseUrl}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}${precoTile}</div>`);
+    tiles.push(`<div class="wr-swatch wr-piece-tile wr-loading${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-piece-url="${url}" data-base-url="${baseUrl}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}${precoTile}</div>`);
   }
   grid.innerHTML = tiles.join('');
+  if (resetScroll) grid.scrollTop = 0;
   grid.querySelectorAll('.wr-swatch[data-id]').forEach(el=>{
     el.addEventListener('click', ()=>{
       const id = +el.dataset.id;

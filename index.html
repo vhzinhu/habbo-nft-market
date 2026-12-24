@@ -105,45 +105,65 @@
   .view-tab{padding:9px 18px;border-radius:10px 10px 0 0;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border:1px solid transparent}
   .view-tab.active{color:var(--text);background:var(--card);border-color:var(--border);border-bottom-color:var(--card)}
 
-  /* Guarda-roupa / provador de visual clássico */
-  .wr-layout{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
-  @media (max-width:860px){ .wr-layout{grid-template-columns:1fr} }
-  .wr-preview-col{position:sticky;top:90px;display:flex;flex-direction:column;gap:12px}
-  @media (max-width:860px){ .wr-preview-col{position:static} }
-  .wr-preview-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:220px}
-  .wr-avatar{image-rendering:pixelated;min-height:170px}
-  .wr-rotate{background:var(--bg2);border:1px solid var(--border);color:var(--text);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;flex-shrink:0}
-  .wr-rotate:hover{background:var(--card-hover)}
+  /* Guarda-roupa / provador clássico — layout inspirado no editor do Habbo:
+     abas com ícones no topo, subcategorias abaixo, grade com rolagem à
+     esquerda (tiles só com a peça) e avatar grande à direita.
+     Fundo da página escuro como o catálogo; painel dos visuais branco,
+     com texto escuro para contraste. CSS próprio. */
+  #wardrobeView{--wr-bg:#ffffff;--wr-soft:#f2f4f8;--wr-hover:#e8edf6;--wr-border:#d5dae6;--wr-text:#1c2333;--wr-muted:#5b6478;--wr-blue:#1976d2;--wr-orange:#e85d00;background:var(--wr-bg);border:1px solid var(--wr-border);border-radius:14px;padding:0;overflow:hidden;color:var(--wr-text);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .wr-layout{display:grid;grid-template-columns:1fr 300px;gap:0;align-items:stretch}
+  .wr-picker-col{padding:0 18px 18px;min-width:0;background:var(--wr-bg)}
+  .wr-preview-col{background:linear-gradient(180deg,#ffffff,#f4f6fb);border-left:1px solid var(--wr-border);padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+  .wr-preview-card{background:radial-gradient(ellipse at 50% 88%,#dfe6f2 0 42%,transparent 43%);border:0;border-radius:10px;padding:10px 4px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:300px}
+  .wr-avatar{image-rendering:pixelated;width:190px;height:auto;min-height:300px;object-fit:contain}
+  .wr-rotate{background:var(--wr-blue);border:1px solid var(--wr-blue);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:18px;flex-shrink:0;font-weight:800}
+  .wr-rotate:hover{background:#1565c0;border-color:#1565c0}
   .wr-gender-toggle{display:flex;gap:8px}
-  .wr-gender-btn{flex:1;background:var(--card);border:1px solid var(--border);color:var(--muted);padding:8px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600}
+  .wr-gender-btn{flex:1;background:var(--wr-soft);border:1px solid var(--wr-border);color:var(--wr-muted);padding:8px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700}
+  .wr-gender-btn:hover{color:var(--wr-text);background:var(--wr-hover)}
   .wr-gender-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
   .wr-actions{display:flex;gap:8px}
-  .wr-actions input{flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--text);font-size:13px}
+  .wr-actions input{flex:1;min-width:0;background:#fff;border:1px solid var(--wr-border);border-radius:10px;padding:8px 10px;color:var(--wr-text);font-size:13px}
+  .wr-actions input::placeholder{color:var(--wr-muted)}
   .wr-actions .btn{margin-bottom:0;white-space:nowrap;width:auto;padding:8px 14px;font-size:13px}
-  .wr-code-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
-  .wr-code-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
-  .wr-code-box code{display:block;font-size:12px;word-break:break-all;color:var(--accent2);margin-bottom:8px;line-height:1.5}
+  #wardrobeView .btn-outline{background:#fff;border:1px solid var(--wr-border);color:var(--wr-text)}
+  #wardrobeView .btn-outline:hover{background:var(--wr-hover)}
+  .wr-code-box{background:var(--wr-soft);border:1px solid var(--wr-border);border-radius:10px;padding:10px 12px}
+  .wr-code-label{font-size:11px;color:var(--wr-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;font-weight:700}
+  .wr-code-box code{display:block;font-size:12px;word-break:break-all;color:var(--wr-orange);margin-bottom:8px;line-height:1.5}
   .wr-code-box .btn{width:100%}
-  .wr-group-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-  .wr-group-tab{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600}
-  .wr-group-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
-  .wr-type-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:12px}
-  .wr-type-tab{background:transparent;border:1px solid var(--border);color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12.5px}
-  .wr-type-tab.active{background:var(--card);color:var(--text);border-color:var(--accent2)}
+  .wr-group-tabs{display:flex;gap:6px;background:#eef1f7;margin:0 -18px 0;padding:10px 14px 0;flex-wrap:wrap;border-bottom:1px solid var(--wr-border)}
+  .wr-group-tab{background:#dde3ef;border:1px solid var(--wr-border);border-bottom:0;color:var(--wr-muted);padding:8px 18px 10px;border-radius:10px 10px 0 0;cursor:pointer;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:86px}
+  .wr-group-tab:hover{color:var(--wr-text);background:var(--wr-hover)}
+  .wr-group-icon{font-size:22px;line-height:1}
+  .wr-group-tab.active{background:var(--wr-bg);color:var(--wr-text);border-color:var(--wr-border);box-shadow:inset 0 3px 0 var(--accent)}
+  .wr-type-tabs{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 6px;padding:0 6px 12px;border-bottom:1px solid var(--wr-border)}
+  .wr-type-tab{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--wr-muted);padding:4px 2px;cursor:pointer;font-size:13.5px;font-weight:600}
+  .wr-type-tab:hover{color:var(--wr-text)}
+  .wr-type-tab.active{color:var(--wr-text);border-bottom-color:var(--wr-blue)}
   .wr-colors{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .wr-color-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .wr-color-label{font-size:11.5px;color:var(--muted);margin-right:4px}
-  .wr-swatch-color{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);cursor:pointer;padding:0}
-  .wr-swatch-color.active{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
-  .wr-swatch-grid{display:flex;flex-wrap:wrap;gap:8px;max-height:60vh;overflow-y:auto;padding-right:4px}
-  .wr-swatch{background:var(--card);border:2px solid var(--border);border-radius:8px;cursor:pointer;position:relative;image-rendering:pixelated;flex:0 0 auto}
-  .wr-swatch:hover{border-color:var(--muted)}
-  .wr-swatch.selected{border-color:var(--accent);background:var(--card-hover);box-shadow:0 0 0 1px var(--accent)}
-  .wr-swatch.wr-none{color:var(--muted);font-size:10px;text-align:center;display:flex;align-items:center;justify-content:center;background-image:none !important}
-  .wr-selected-info{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px}
-  .wr-selected-name{font-weight:600}
-  .wr-selected-price{color:var(--accent);font-weight:700;white-space:nowrap}
-  .wr-hint{color:var(--muted);font-size:13px;padding:30px 10px;text-align:center}
+  .wr-color-label{font-size:11.5px;color:var(--wr-muted);margin-right:4px;font-weight:700}
+  .wr-swatch-color{width:24px;height:24px;border-radius:50%;border:2px solid var(--wr-border);cursor:pointer;padding:0}
+  .wr-swatch-color.active{border-color:var(--wr-blue);box-shadow:0 0 0 2px var(--wr-blue)}
+  .wr-swatch-grid{display:flex;flex-wrap:wrap;gap:14px 18px;max-height:62vh;overflow-y:auto;padding:14px 10px 14px 4px;scrollbar-width:thin;background:var(--wr-bg)}
+  .wr-swatch{background-color:transparent;border:2px solid transparent;border-radius:10px;cursor:pointer;position:relative;image-rendering:pixelated;flex:0 0 auto;background-repeat:no-repeat}
+  .wr-swatch:hover{border-color:var(--wr-border);background-color:var(--wr-soft)}
+  .wr-swatch.selected{border-color:var(--wr-blue);background-color:#e3f0fc;box-shadow:0 0 0 1px var(--wr-blue)}
+  .wr-swatch.wr-none{color:var(--wr-muted);font-size:11px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;background-image:none !important;border:2px dashed var(--wr-border)}
+  .wr-piece-tile img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block;pointer-events:none}
+  .wr-selected-info{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--wr-soft);border:1px solid var(--wr-border);border-radius:10px;padding:8px 12px;margin:10px 0 2px;font-size:13px;color:var(--wr-text)}
+  .wr-selected-name{font-weight:700}
+  .wr-selected-price{color:var(--wr-orange);font-weight:800;white-space:nowrap}
+  .wr-hint{color:var(--wr-muted);font-size:13px;padding:30px 10px;text-align:center}
+  @media (max-width:860px){
+    .wr-layout{grid-template-columns:1fr}
+    .wr-preview-col{order:-1;border-left:0;border-bottom:1px solid var(--wr-border)}
+    .wr-preview-card{min-height:240px}
+    .wr-avatar{width:150px;min-height:240px}
+    .wr-group-tab{min-width:70px;padding:7px 10px 9px}
+    .wr-swatch-grid{max-height:48vh}
+  }
 </style>
 </head>
 <body>
@@ -182,6 +202,13 @@
 
   <div id="wardrobeView" style="display:none">
     <div class="wr-layout">
+      <div class="wr-picker-col">
+        <div class="wr-group-tabs" id="wrGroupTabs"></div>
+        <div class="wr-type-tabs" id="wrTypeTabs"></div>
+        <div class="wr-selected-info" id="wrSelectedInfo" style="display:none"></div>
+        <div class="wr-swatch-grid" id="wrSwatchGrid"></div>
+        <div class="wr-colors" id="wrColors"></div>
+      </div>
       <div class="wr-preview-col">
         <div class="wr-preview-card">
           <button class="wr-rotate" id="wrRotateLeft" title="Girar">‹</button>
@@ -205,13 +232,6 @@
           <code id="wrFigureCode"></code>
           <button class="btn btn-outline" id="wrCopyCodeBtn">Copiar código</button>
         </div>
-      </div>
-      <div class="wr-picker-col">
-        <div class="wr-group-tabs" id="wrGroupTabs"></div>
-        <div class="wr-type-tabs" id="wrTypeTabs"></div>
-        <div class="wr-selected-info" id="wrSelectedInfo" style="display:none"></div>
-        <div class="wr-swatch-grid" id="wrSwatchGrid"></div>
-        <div class="wr-colors" id="wrColors"></div>
       </div>
     </div>
   </div>
@@ -653,17 +673,17 @@ const HABBO_USER_API = "https://www.habbo.com.br/api/public/users";
 const SETTYPE_ORDER = ['hd','hr','ch','cc','lg','sh','ha','he','ea','fa','ca','wa','cp','pt','mc'];
 const MANDATORY_TYPES = ['hd','hr','ch','lg'];
 const WR_GROUPS = [
-  {id:'cabeca', label:'Cabeça', types:[
+  {id:'cabeca', label:'Cabeça', icon:'🎩', types:[
     {t:'hd', label:'Rosto e Corpo'}, {t:'hr', label:'Cabelo'}, {t:'ha', label:'Chapéu'},
     {t:'he', label:'Acessório de Cabeça'}, {t:'ea', label:'Óculos'}, {t:'fa', label:'Acessório Facial'}
   ]},
-  {id:'tronco', label:'Tronco', types:[
+  {id:'tronco', label:'Tronco', icon:'👕', types:[
     {t:'ch', label:'Camisa'}, {t:'cc', label:'Casaco'}, {t:'cp', label:'Estampa'}, {t:'ca', label:'Acessório de Peito'}
   ]},
-  {id:'pernas', label:'Pernas', types:[
+  {id:'pernas', label:'Pernas', icon:'👖', types:[
     {t:'lg', label:'Calça'}, {t:'sh', label:'Sapato'}
   ]},
-  {id:'extras', label:'Extras', types:[
+  {id:'extras', label:'Extras', icon:'⭐', types:[
     {t:'wa', label:'Cinto'}, {t:'pt', label:'Extra 1'}, {t:'mc', label:'Extra 2'}
   ]}
 ];
@@ -673,13 +693,16 @@ const TYPE_LABELS = Object.fromEntries(WR_GROUPS.flatMap(g=>g.types).map(x=>[x.t
 // medidos manualmente, pra mostrar só a parte relevante de cada categoria nas miniaturas.
 const WR_CROP = {
   face:  {x:26, y:40,  w:76,  h:84},
+  // Cabelo é renderizado de costas (direction 0): o recorte mostra só o
+  // cabelo, sem rosto, como nos ícones do editor oficial do Habbo.
+  hair:  {x:12, y:12,  w:104, h:100},
   head:  {x:10, y:0,   w:108, h:112},
   torso: {x:12, y:95,  w:104, h:80},
   legs:  {x:18, y:168, w:92,  h:38},
   shoes: {x:18, y:198, w:92,  h:22}
 };
 const WR_CROP_GROUP = {
-  hd:'face', hr:'head', ha:'head', he:'head', ea:'head', fa:'head',
+  hd:'face', hr:'hair', ha:'head', he:'head', ea:'head', fa:'head',
   ch:'torso', cc:'torso', cp:'torso', ca:'torso', wa:'torso',
   lg:'legs', sh:'shoes',
   pt:'torso', mc:'torso'
@@ -693,6 +716,146 @@ function wrCropStyleFor(type){
     bgW: Math.round(128 * zoom), bgH: Math.round(220 * zoom),
     bgX: Math.round(r.x * zoom), bgY: Math.round(r.y * zoom)
   };
+}
+
+// O imaging oficial sempre desenha cabeça/corpo padrão, mesmo com a figure só
+// com uma peça. Pra mostrar só a peça flutuando (como no editor oficial), em
+// TODAS as subcategorias comparamos pixel a pixel o render só com a peça
+// contra o render base (figure vazia; na estampa cp, camisa clássica sem
+// estampa) e mantemos só o que muda. O imaging manda CORS, então o canvas
+// não é bloqueado. Rosto e Corpo (hd) é a exceção: não faz sentido isolar.
+const wrPieceCache = new Map();
+const wrPieceBaseCache = new Map();
+function wrLoadImg(url){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = ()=> resolve(img);
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+async function wrPieceOnlyDataUrl(url, baseUrl){
+  const cacheKey = url + '|' + baseUrl;
+  if (wrPieceCache.has(cacheKey)) return wrPieceCache.get(cacheKey);
+  const promise = (async ()=>{
+    if (!wrPieceBaseCache.has(baseUrl)){
+      wrPieceBaseCache.set(baseUrl, wrLoadImg(baseUrl));
+    }
+    const [img, base] = await Promise.all([wrLoadImg(url), wrPieceBaseCache.get(baseUrl)]);
+    const W = 128, H = 220;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d', {willReadFrequently:true});
+    ctx.drawImage(img, 0, 0);
+    const a = ctx.getImageData(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(base, 0, 0);
+    const b = ctx.getImageData(0, 0, W, H);
+    const out = ctx.createImageData(W, H);
+    const mask = new Uint8Array(W * H);
+    // Cores de pele da base: se a peça muda sombra/posição, pedaço de
+    // rosto/orelha/pescoço pode entrar na diferença. Pixel com cor de pele
+    // da base nunca é a peça (cabelo loiro usa outra paleta), então sai.
+    const skinColors = new Set();
+    for (let i = 0; i < W * H; i++){
+      const o = i * 4, r = b.data[o], g = b.data[o+1], bl = b.data[o+2];
+      if (b.data[o+3] > 0 && r > 170 && r > g && g > bl && r - bl > 40){
+        skinColors.add((r << 16) | (g << 8) | bl);
+      }
+    }
+    for (let i = 0; i < W * H; i++){
+      const o = i * 4;
+      const isSkin = skinColors.has((a.data[o] << 16) | (a.data[o+1] << 8) | a.data[o+2]);
+      if (!isSkin && (a.data[o] !== b.data[o] || a.data[o+1] !== b.data[o+1] || a.data[o+2] !== b.data[o+2] || a.data[o+3] !== b.data[o+3])){
+        mask[i] = 1;
+        out.data[o] = a.data[o]; out.data[o+1] = a.data[o+1];
+        out.data[o+2] = a.data[o+2]; out.data[o+3] = a.data[o+3];
+      }
+    }
+    // Remove pontinhos isolados (olho/queixo/mão que mudam com a peça): ficam
+    // os componentes grandes e os proporcionais ao maior (lentes dos óculos,
+    // par de sapatos, brincos), que são a peça em si.
+    const seen = new Uint8Array(W * H);
+    const comps = [];
+    for (let i = 0; i < W * H; i++){
+      if (!mask[i] || seen[i]) continue;
+      const comp = [i]; seen[i] = 1;
+      for (let k = 0; k < comp.length; k++){
+        const p = comp[k], x = p % W, y = (p / W) | 0;
+        if (x > 0 && mask[p-1] && !seen[p-1]){ seen[p-1] = 1; comp.push(p-1); }
+        if (x < W-1 && mask[p+1] && !seen[p+1]){ seen[p+1] = 1; comp.push(p+1); }
+        if (y > 0 && mask[p-W] && !seen[p-W]){ seen[p-W] = 1; comp.push(p-W); }
+        if (y < H-1 && mask[p+W] && !seen[p+W]){ seen[p+W] = 1; comp.push(p+W); }
+      }
+      comps.push(comp);
+    }
+    const largest = comps.reduce((m,c)=>Math.max(m,c.length), 0);
+    for (const comp of comps){
+      if (comp.length < 12 && comp.length < largest * 0.25){
+        for (const p of comp) out.data[p*4+3] = 0;
+      }
+    }
+    ctx.clearRect(0, 0, W, H);
+    ctx.putImageData(out, 0, 0);
+    // Recorta na caixa da peça e centraliza num tile quadrado.
+    let minX = W, minY = H, maxX = -1, maxY = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+      if (out.data[(y*W+x)*4+3] > 0){
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+    }
+    if (maxX < 0){
+      // Peça que o imaging não renderiza isolada (ex.: estampas clássicas
+      // 3119-3128, óculos 1401): tile vazio, nunca o boneco inteiro.
+      const blank = document.createElement('canvas'); blank.width = 144; blank.height = 144;
+      return blank.toDataURL('image/png');
+    }
+    const bw = maxX - minX + 1, bh = maxY - minY + 1;
+    const tile = document.createElement('canvas'); tile.width = 144; tile.height = 144;
+    const tctx = tile.getContext('2d');
+    tctx.imageSmoothingEnabled = false;
+    const scale = Math.min(136 / bw, 136 / bh);
+    const dw = Math.round(bw * scale), dh = Math.round(bh * scale);
+    tctx.drawImage(cv, minX, minY, bw, bh, Math.round((144-dw)/2), Math.round((144-dh)/2), dw, dh);
+    return tile.toDataURL('image/png');
+  })();
+  wrPieceCache.set(cacheKey, promise);
+  return promise;
+}
+async function wrPaintPieceTiles(grid){
+  const tiles = [...grid.querySelectorAll('.wr-piece-tile[data-piece-url]')];
+  let next = 0;
+  async function worker(){
+    while (next < tiles.length){
+      const el = tiles[next++];
+      if (!el.isConnected) continue;
+      try{
+        const src = await wrPieceOnlyDataUrl(el.dataset.pieceUrl, el.dataset.baseUrl);
+        if (el.isConnected) el.innerHTML = `<img alt="" src="${src}">`;
+      }catch(e){
+        // Sem CORS/canvas, tile vazio: nunca mostrar o boneco/rosto inteiro.
+        if (el.isConnected) el.innerHTML = '';
+      }
+    }
+  }
+  await Promise.all(Array.from({length:6}, worker));
+  // Duplicados visuais: sets diferentes que renderizam a peça idêntica
+  // (reedições legadas) apareciam repetidos na grade. Mantém o primeiro na
+  // ordem da grade (padrão do jogo primeiro) e esconde os demais. Tiles
+  // vazios (peça que o imaging não renderiza) não são deduplicados.
+  if (!grid.isConnected) return;
+  const seenTiles = new Set();
+  for (const el of tiles){
+    const img = el.querySelector('img');
+    if (!img || !img.src || img.src.length < 1500) continue;
+    if (seenTiles.has(img.src)){
+      el.style.display = 'none';
+      el.dataset.duplicate = '1';
+    }else{
+      seenTiles.add(img.src);
+    }
+  }
 }
 
 let WARDROBE = null;
@@ -742,10 +905,44 @@ function wrGetSet(type, id){
   if (!info) return null;
   return info.sets.find(s=>s.id===id) || null;
 }
+// Ordem da grade (referência: editor de visuais da Habbo News, onde os
+// lançamentos novos ficam no fim): visuais padrão/clássicos do jogo primeiro,
+// depois os demais, do mais antigo pro mais novo. Nos dados do wardrobe.json
+// a peça padrão do editor não tem nome de mobi (campo n ausente) e tem id
+// baixo; peça de mobi/raro/NFT tem nome. Critério isolado aqui pra trocar
+// fácil quando tivermos a ordem exata de outra fonte.
+function wrSetOrderKey(s){
+  // Padrão do editor = sem nome E id clássico (<4000). Peça sem nome com id
+  // alto é lançamento novo que veio sem nome nos dados (ex.: hr 6551), não
+  // visual padrão: vai pro fim junto com as nomeadas, não pro topo.
+  const standard = (!s.n && s.id < 4000) ? 0 : 1;
+  return [standard, s.c || 0, s.id];
+}
+// Sets de teste vazados nos dados (test_nft_clothing / test_nft_clothing2 na
+// furni.info): ids 4207-4278 sem nome, incluindo o cabelo de fogo hr-4269 e
+// o azul hr-4270. Não são visuais do editor clássico, então não entram na
+// grade em nenhuma subcategoria.
+function wrIsTestSet(s){
+  return !s.n && s.id >= 4207 && s.id <= 4278;
+}
 function wrSetsFor(type, gender){
   const info = WARDROBE.settypes[type];
   if (!info) return [];
-  return info.sets.filter(s=>s.g===gender || s.g==='U');
+  const seen = new Set();
+  return info.sets
+    .filter(s=>(s.g===gender || s.g==='U') && !wrIsTestSet(s))
+    .slice()
+    .sort((a,b)=>{
+      const ka = wrSetOrderKey(a), kb = wrSetOrderKey(b);
+      return ka[0]-kb[0] || ka[1]-kb[1] || ka[2]-kb[2];
+    })
+    .filter(s=>{
+      // Deduplicação defensiva por id (ex.: mesmo set repetido como M e U
+      // nos dados): mantém a primeira ocorrência na ordem da grade.
+      if (seen.has(s.id)) return false;
+      seen.add(s.id);
+      return true;
+    });
 }
 function wrPalette(type){
   const info = WARDROBE.settypes[type];
@@ -753,10 +950,15 @@ function wrPalette(type){
 }
 function wrDefaultColors(type, setObj){
   if (!setObj || !setObj.nc) return [];
-  const pal = wrPalette(type);
-  const first = pal.find(c=>c.sel) || pal[0];
-  const id = first ? first.id : '1';
-  return Array(setObj.nc).fill(id);
+  const sel = wrPalette(type).filter(c=>c.sel);
+  const first = sel[0] ? sel[0].id : '1';
+  if (setObj.nc < 3) return Array(setObj.nc).fill(first);
+  // Peça de dois tons (nc>=3): o 2º slot é cor de verdade (o 2º slot das
+  // nc=2 é só sombra e o imaging ignora). Preencher tudo com a mesma cor
+  // apagava o segundo tom no tile; usa uma cor selecionável contrastante
+  // da paleta no slot do meio: A-B-A.
+  const second = (sel[16] || sel[1] || sel[0] || {}).id || first;
+  return Array.from({length:setObj.nc}, (_,i)=> i === 1 ? second : first);
 }
 // IDs clássicos bem conhecidos do Habbo (rosto, cabelo, camisa, calça, sapato padrão), pra começar
 // com um visual normal em vez de cair numa peça rara/estranha só por ter id baixo no XML.
@@ -828,7 +1030,7 @@ function renderWrPreview(){
 
 function renderWrGroupTabs(){
   document.getElementById('wrGroupTabs').innerHTML = WR_GROUPS.map(g=>
-    `<div class="wr-group-tab${g.id===wrGroup?' active':''}" data-g="${g.id}">${g.label}</div>`
+    `<div class="wr-group-tab${g.id===wrGroup?' active':''}" data-g="${g.id}" title="${g.label}"><span class="wr-group-icon">${g.icon||''}</span><span class="wr-group-label">${g.label}</span></div>`
   ).join('');
   document.querySelectorAll('.wr-group-tab').forEach(el=>{
     el.addEventListener('click', ()=>{
@@ -903,12 +1105,32 @@ function renderWrSwatches(){
   const {tileH, bgW, bgH, bgX, bgY} = wrCropStyleFor(wrType);
   const tiles = [];
   if (!MANDATORY_TYPES.includes(wrType)){
-    tiles.push(`<div class="wr-swatch wr-none${!current?' selected':''}" data-none="1" style="width:${WR_TILE_W}px;height:${tileH}px">Nenhum</div>`);
+    const noneH = wrType === 'hd' ? tileH : WR_TILE_W;
+    tiles.push(`<div class="wr-swatch wr-none${!current?' selected':''}" data-none="1" style="width:${WR_TILE_W}px;height:${noneH}px">Nenhum</div>`);
   }
   for (const s of sets){
-    const previewFig = {...base, [wrType]: {id:s.id, colors: wrDefaultColors(wrType, s)}};
-    const url = wrFigureUrl(previewFig, wrState.gender, 'l', 2);
-    tiles.push(`<div class="wr-swatch${current && current.id===s.id?' selected':''}" data-id="${s.id}" title="${wrItemLabel(s)}" style="width:${WR_TILE_W}px;height:${tileH}px;background-image:url('${url}');background-position:-${bgX}px -${bgY}px;background-size:${bgW}px ${bgH}px"></div>`);
+    if (wrType === 'hd'){
+      // Rosto e Corpo: exceção, miniatura recortada do boneco sem cabelo/chapéu.
+      const previewFig = {...base, hd: {id:s.id, colors: wrDefaultColors('hd', s)}};
+      const url = wrFigureUrl(previewFig, wrState.gender, 'l', 2);
+      tiles.push(`<div class="wr-swatch${current && current.id===s.id?' selected':''}" data-id="${s.id}" title="${wrItemLabel(s)}" style="width:${WR_TILE_W}px;height:${tileH}px;background-image:url('${url}');background-position:-${bgX}px -${bgY}px;background-size:${bgW}px ${bgH}px"></div>`);
+      continue;
+    }
+    // Só a peça, sem boneco: figure só com esse tipo e máscara por diferença
+    // contra o render base (wrPaintPieceTiles). Na estampa (cp), a base e o
+    // render levam a camisa clássica, senão a estampa não aparece.
+    let pieceFig = {[wrType]: {id:s.id, colors: wrDefaultColors(wrType, s)}};
+    let baseFig = {};
+    if (wrType === 'cp'){
+      const classicCh = (WR_CLASSIC_DEFAULTS[wrState.gender] || WR_CLASSIC_DEFAULTS.M).ch;
+      const chSet = wrGetSet('ch', classicCh);
+      const chEntry = {id:classicCh, colors: chSet ? wrDefaultColors('ch', chSet) : []};
+      pieceFig = {ch: chEntry, cp: pieceFig.cp};
+      baseFig = {ch: chEntry};
+    }
+    const url = wrFigureUrl(pieceFig, wrState.gender, 'l', 2);
+    const baseUrl = wrFigureUrl(baseFig, wrState.gender, 'l', 2);
+    tiles.push(`<div class="wr-swatch wr-piece-tile${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-piece-url="${url}" data-base-url="${baseUrl}" title="${wrItemLabel(s)}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px"></div>`);
   }
   grid.innerHTML = tiles.join('');
   grid.querySelectorAll('.wr-swatch[data-id]').forEach(el=>{
@@ -933,6 +1155,7 @@ function renderWrSwatches(){
     });
   });
   renderWrSelectedInfo();
+  if (wrType !== 'hd') wrPaintPieceTiles(grid);
 }
 
 async function initWardrobe(){

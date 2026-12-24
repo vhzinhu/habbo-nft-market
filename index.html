@@ -856,9 +856,10 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
 // visual) e mascarado na cabeça. Medido nos renders size=l (128x220): a
 // linha do maxilar desce em diagonal de (56,102) até a base do queixo em
 // y≈112-113 (x 68-77); um corte reto em y=105 cortava boca e queixo.
-// A máscara acompanha o maxilar: abaixo de y=96 o limite esquerdo desce
-// com a diagonal e o direito fecha na curva do queixo, terminando em
-// y=113 — queixo inteiro, sem pescoço/ombros/tronco.
+// A máscara segue o contorno escuro do maxilar bem justo: o limite
+// esquerdo é a própria diagonal (56→68) e o direito fecha na curva do
+// queixo (87→78), removendo a faixa de pele sob o maxilar (a "papada")
+// sem cortar boca nem queixo, e sem pescoço/ombros/tronco.
 const wrFaceCache = new Map();
 async function wrFaceOnlyDataUrl(url){
   if (wrFaceCache.has(url)) return wrFaceCache.get(url);
@@ -872,10 +873,10 @@ async function wrFaceOnlyDataUrl(url){
     // Limites [esquerda, direita] por linha abaixo de y=96, seguindo o
     // maxilar até a base do queixo (y=112-113).
     const jaw = {
-      97:[46,89], 98:[46,89], 99:[46,89], 100:[48,87], 101:[48,87],
-      102:[52,87], 103:[52,87], 104:[54,87], 105:[54,87], 106:[56,87],
-      107:[56,87], 108:[58,85], 109:[58,85], 110:[60,82], 111:[60,82],
-      112:[64,78], 113:[64,78]
+      97:[48,89], 98:[48,89], 99:[48,89], 100:[50,87], 101:[50,87],
+      102:[56,87], 103:[56,87], 104:[58,87], 105:[58,87], 106:[60,85],
+      107:[60,85], 108:[62,83], 109:[62,83], 110:[64,81], 111:[64,81],
+      112:[68,78], 113:[68,78]
     };
     let minX = W, minY = H, maxX = -1, maxY = -1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){

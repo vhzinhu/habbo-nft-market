@@ -108,32 +108,28 @@
   /* Guarda-roupa / provador clássico — layout inspirado no editor do Habbo:
      abas com ícones no topo, subcategorias abaixo, grade com rolagem à
      esquerda (tiles só com a peça) e avatar grande à direita.
-     Fundo da página escuro como o catálogo; painel dos visuais branco,
-     com texto escuro para contraste. CSS próprio. */
-  #wardrobeView{--wr-bg:#ffffff;--wr-soft:#f2f4f8;--wr-hover:#e8edf6;--wr-border:#d5dae6;--wr-text:#1c2333;--wr-muted:#5b6478;--wr-blue:#1976d2;--wr-orange:#e85d00;background:var(--wr-bg);border:1px solid var(--wr-border);border-radius:14px;padding:0;overflow:hidden;color:var(--wr-text);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+     Tema escuro azul-ardósia em todo o provador (estilo Flavin),
+     laranja nos destaques. CSS próprio, sem afetar o catálogo. */
+  #wardrobeView{--wr-bg:#1b2740;--wr-soft:#232f4d;--wr-hover:#2b3a5e;--wr-border:#35466b;--wr-text:#eef1fb;--wr-muted:#a7b2d1;--wr-blue:#38bdf8;--wr-orange:#ff8c3d;background:var(--wr-bg);border:1px solid var(--wr-border);border-radius:14px;padding:0;overflow:hidden;color:var(--wr-text);box-shadow:0 10px 30px rgba(0,0,0,.35)}
   .wr-layout{display:grid;grid-template-columns:1fr 300px;gap:0;align-items:stretch}
   .wr-picker-col{padding:0 18px 18px;min-width:0;background:var(--wr-bg)}
-  .wr-preview-col{background:linear-gradient(180deg,#ffffff,#f4f6fb);border-left:1px solid var(--wr-border);padding:18px 16px;display:flex;flex-direction:column;gap:12px}
-  .wr-preview-card{background:radial-gradient(ellipse at 50% 88%,#dfe6f2 0 42%,transparent 43%);border:0;border-radius:10px;padding:10px 4px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:300px}
-  .wr-avatar{image-rendering:pixelated;width:190px;height:auto;min-height:300px;object-fit:contain}
-  .wr-rotate{background:var(--wr-blue);border:1px solid var(--wr-blue);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:18px;flex-shrink:0;font-weight:800}
-  .wr-rotate:hover{background:#1565c0;border-color:#1565c0}
+  .wr-preview-col{background:linear-gradient(180deg,#1e2a47,#16203a);border-left:1px solid var(--wr-border);padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+  .wr-preview-card{background:radial-gradient(ellipse at 50% 92%,#3b4f78 0 40%,transparent 41%),radial-gradient(ellipse at 50% 42%,#2a3a5f 0,#1a2745 72%);border:1px solid var(--wr-border);border-radius:10px;padding:16px 4px 4px;display:flex;align-items:flex-end;justify-content:center;gap:6px;min-height:336px}
+  .wr-avatar{image-rendering:pixelated;width:190px;height:322px;object-fit:contain;object-position:center bottom}
+  .wr-rotate{background:var(--wr-soft);border:1px solid var(--wr-border);color:var(--wr-text);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:18px;flex-shrink:0;font-weight:800;align-self:flex-end;margin-bottom:20px}
+  .wr-rotate:hover{background:var(--wr-hover);border-color:var(--accent);color:#fff}
   .wr-gender-toggle{display:flex;gap:8px}
   .wr-gender-btn{flex:1;background:var(--wr-soft);border:1px solid var(--wr-border);color:var(--wr-muted);padding:8px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700}
   .wr-gender-btn:hover{color:var(--wr-text);background:var(--wr-hover)}
   .wr-gender-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
   .wr-actions{display:flex;gap:8px}
-  .wr-actions input{flex:1;min-width:0;background:#fff;border:1px solid var(--wr-border);border-radius:10px;padding:8px 10px;color:var(--wr-text);font-size:13px}
+  .wr-actions input{flex:1;min-width:0;background:#141e33;border:1px solid var(--wr-border);border-radius:10px;padding:8px 10px;color:var(--wr-text);font-size:13px}
   .wr-actions input::placeholder{color:var(--wr-muted)}
   .wr-actions .btn{margin-bottom:0;white-space:nowrap;width:auto;padding:8px 14px;font-size:13px}
-  #wardrobeView .btn-outline{background:#fff;border:1px solid var(--wr-border);color:var(--wr-text)}
+  #wardrobeView .btn-outline{background:var(--wr-soft);border:1px solid var(--wr-border);color:var(--wr-text)}
   #wardrobeView .btn-outline:hover{background:var(--wr-hover)}
-  .wr-code-box{background:var(--wr-soft);border:1px solid var(--wr-border);border-radius:10px;padding:10px 12px}
-  .wr-code-label{font-size:11px;color:var(--wr-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;font-weight:700}
-  .wr-code-box code{display:block;font-size:12px;word-break:break-all;color:var(--wr-orange);margin-bottom:8px;line-height:1.5}
-  .wr-code-box .btn{width:100%}
-  .wr-group-tabs{display:flex;gap:6px;background:#eef1f7;margin:0 -18px 0;padding:10px 14px 0;flex-wrap:wrap;border-bottom:1px solid var(--wr-border)}
-  .wr-group-tab{background:#dde3ef;border:1px solid var(--wr-border);border-bottom:0;color:var(--wr-muted);padding:8px 18px 10px;border-radius:10px 10px 0 0;cursor:pointer;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:86px}
+  .wr-group-tabs{display:flex;gap:6px;background:#141e33;margin:0 -18px 0;padding:10px 14px 0;flex-wrap:wrap;border-bottom:1px solid var(--wr-border)}
+  .wr-group-tab{background:#1f2c49;border:1px solid var(--wr-border);border-bottom:0;color:var(--wr-muted);padding:8px 18px 10px;border-radius:10px 10px 0 0;cursor:pointer;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:86px}
   .wr-group-tab:hover{color:var(--wr-text);background:var(--wr-hover)}
   .wr-group-icon{font-size:22px;line-height:1}
   .wr-group-tab.active{background:var(--wr-bg);color:var(--wr-text);border-color:var(--wr-border);box-shadow:inset 0 3px 0 var(--accent)}
@@ -141,11 +137,13 @@
   .wr-type-tab{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--wr-muted);padding:4px 2px;cursor:pointer;font-size:13.5px;font-weight:600}
   .wr-type-tab:hover{color:var(--wr-text)}
   .wr-type-tab.active{color:var(--wr-text);border-bottom-color:var(--wr-blue)}
-  .wr-colors{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .wr-color-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .wr-colors{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+  .wr-color-group{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+  .wr-color-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:560px}
+  .wr-hc-badge{background:var(--accent);color:#fff;font-size:9px;font-weight:800;border-radius:4px;padding:1px 5px;letter-spacing:.05em}
   .wr-color-label{font-size:11.5px;color:var(--wr-muted);margin-right:4px;font-weight:700}
-  .wr-swatch-color{width:24px;height:24px;border-radius:50%;border:2px solid var(--wr-border);cursor:pointer;padding:0}
-  .wr-swatch-color.active{border-color:var(--wr-blue);box-shadow:0 0 0 2px var(--wr-blue)}
+  .wr-swatch-color{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.35);cursor:pointer;padding:0;flex:0 0 auto}
+  .wr-swatch-color.active{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
   .wr-swatch-grid{display:flex;flex-wrap:wrap;gap:7px;max-height:62vh;overflow-y:auto;padding:10px 6px;scrollbar-width:thin;background:var(--wr-bg)}
   .wr-swatch{background-color:#2f3e55;border:2px solid #475569;border-radius:8px;cursor:pointer;position:relative;image-rendering:pixelated;flex:0 0 auto;background-repeat:no-repeat;overflow:hidden;box-sizing:border-box}
   .wr-swatch:hover{border-color:#7dd3fc}
@@ -160,19 +158,19 @@
   .wr-selected-price{color:var(--wr-orange);font-weight:800;white-space:nowrap}
   .wr-hint{color:var(--wr-muted);font-size:13px;padding:30px 10px;text-align:center}
   .wr-cabide-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 6px 2px}
-  .wr-cabide-chip{border:1px solid var(--wr-border);background:#fff;color:var(--wr-muted);border-radius:999px;padding:4px 9px;min-height:28px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;gap:5px;align-items:center;justify-content:center}
+  .wr-cabide-chip{border:1px solid var(--wr-border);background:var(--wr-soft);color:var(--wr-muted);border-radius:999px;padding:4px 9px;min-height:28px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;gap:5px;align-items:center;justify-content:center}
   .wr-cabide-chip svg{width:18px;height:18px;flex:0 0 auto;display:block}
-  .wr-cabide-chip.active{color:var(--wr-text);border-color:var(--wr-blue);background:#e3f0fc}
+  .wr-cabide-chip.active{color:#fff;border-color:var(--accent);background:var(--wr-hover)}
   .wr-cabide-badge{position:absolute;top:2px;left:2px;width:15px;height:15px;pointer-events:none;z-index:2;filter:drop-shadow(0 0 2px rgba(0,0,0,.65))}
   .wr-tile-price{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;font-weight:800;color:#7a4d00;background:rgba(255,243,205,.92);border-radius:0 0 8px 8px;text-align:center;padding:1px 0;pointer-events:none}
   .wr-piece-tile.wr-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#cbd5e1;font-size:9.5px;font-weight:700;text-align:center;padding:4px;line-height:1.15}
-  .wr-feira-total{background:#fff8e1;border:1px solid #f0d48a;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#5d4300;line-height:1.45}
+  .wr-feira-total{background:#2a2113;border:1px solid #8a6a2a;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#f5d9a0;line-height:1.45}
   .wr-feira-total b{font-size:14px}
   @media (max-width:860px){
     .wr-layout{grid-template-columns:1fr}
     .wr-preview-col{order:-1;border-left:0;border-bottom:1px solid var(--wr-border)}
-    .wr-preview-card{min-height:240px}
-    .wr-avatar{width:150px;min-height:240px}
+    .wr-preview-card{min-height:268px}
+    .wr-avatar{width:150px;height:254px}
     .wr-group-tab{min-width:70px;padding:7px 10px 9px}
     .wr-swatch-grid{max-height:48vh}
   }
@@ -241,11 +239,6 @@
         </div>
         <button class="btn btn-primary" id="wrShareBtn">Compartilhar visual</button>
         <div class="wr-feira-total" id="wrFeiraTotal" style="display:none"></div>
-        <div class="wr-code-box">
-          <div class="wr-code-label">Código do visual</div>
-          <code id="wrFigureCode"></code>
-          <button class="btn btn-outline" id="wrCopyCodeBtn">Copiar código</button>
-        </div>
       </div>
     </div>
   </div>
@@ -842,10 +835,26 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
     // vaza nem fica minúscula.
     const tile = document.createElement('canvas'); tile.width = 64; tile.height = 64;
     const tctx = tile.getContext('2d');
-    const scale = Math.min(64 / bw, 64 / bh, 8);
+    // Teto 3.5x: peça minúscula (brinco, piercing) ampliada até 8x virava
+    // um borrão de pixels gigantes. 62px de caixa deixa 1px pro contorno.
+    const scale = Math.min(62 / bw, 62 / bh, 3.5);
     tctx.imageSmoothingEnabled = false;
     const dw = Math.max(1, Math.round(bw * scale)), dh = Math.max(1, Math.round(bh * scale));
-    tctx.drawImage(cv, minX, minY, bw, bh, Math.round((64-dw)/2), Math.round((64-dh)/2), dw, dh);
+    const dx = Math.round((64-dw)/2), dy = Math.round((64-dh)/2);
+    // Contorno claro ao redor da peça: armação preta de óculos e peça
+    // escura somiam no fundo escuro do tile. Silhueta clara deslocada
+    // 1px em todas as direções, peça por cima.
+    const sil = document.createElement('canvas'); sil.width = dw; sil.height = dh;
+    const sctx = sil.getContext('2d');
+    sctx.imageSmoothingEnabled = false;
+    sctx.drawImage(cv, minX, minY, bw, bh, 0, 0, dw, dh);
+    sctx.globalCompositeOperation = 'source-in';
+    sctx.fillStyle = 'rgba(219,231,245,.9)';
+    sctx.fillRect(0, 0, dw, dh);
+    for (const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]]){
+      tctx.drawImage(sil, dx+ox, dy+oy);
+    }
+    tctx.drawImage(cv, minX, minY, bw, bh, dx, dy, dw, dh);
     return tile.toDataURL('image/png');
   })();
   wrPieceCache.set(cacheKey, promise);
@@ -1249,7 +1258,6 @@ function wrFigureUrl(fig, gender, size, direction){
 function renderWrPreview(){
   const img = document.getElementById('wrAvatarImg');
   img.src = wrFigureUrl(wrState.figure, wrState.gender, 'l', wrState.direction);
-  document.getElementById('wrFigureCode').textContent = buildFigureString(wrState.figure);
   document.querySelectorAll('.wr-gender-btn').forEach(b=> b.classList.toggle('active', b.dataset.g===wrState.gender));
 }
 
@@ -1284,13 +1292,18 @@ function renderWrColors(){
     wrap.innerHTML = '';
     return;
   }
-  const pal = wrPalette(wrType);
+  const pal = wrPalette(wrType).filter(c=>c.sel);
+  // Paleta clássica em 2 grupos: cores normais (club 0) em cima, cores
+  // HC (club 2) embaixo com selo HC. Swatches menores, grade compacta.
+  const normais = pal.filter(c=>c.club !== 2);
+  const hc = pal.filter(c=>c.club === 2);
+  const btn = (c, slot, colorId)=>
+    `<button class="wr-swatch-color${c.id===colorId?' active':''}" data-slot="${slot}" data-color="${c.id}" style="background:#${c.hex}" title="#${c.hex}${c.club===2?' (HC)':''}"></button>`;
   wrap.innerHTML = current.colors.map((colorId, slot)=>
     `<div class="wr-color-group" data-slot="${slot}">
       ${current.colors.length > 1 ? `<span class="wr-color-label">Cor ${slot+1}</span>` : ''}
-      ${pal.filter(c=>c.sel).map(c=>
-        `<button class="wr-swatch-color${c.id===colorId?' active':''}" data-slot="${slot}" data-color="${c.id}" style="background:#${c.hex}" title="${c.hex}"></button>`
-      ).join('')}
+      <div class="wr-color-row">${normais.map(c=>btn(c, slot, colorId)).join('')}</div>
+      ${hc.length ? `<div class="wr-color-row"><span class="wr-hc-badge">HC</span>${hc.map(c=>btn(c, slot, colorId)).join('')}</div>` : ''}
     </div>`
   ).join('');
   wrap.querySelectorAll('.wr-swatch-color').forEach(btn=>{
@@ -1389,12 +1402,18 @@ function renderWrSwatches(resetScroll){
     if (wrType === 'cp'){
       const classicCh = (WR_CLASSIC_DEFAULTS[wrState.gender] || WR_CLASSIC_DEFAULTS.M).ch;
       const chSet = wrGetSet('ch', classicCh);
-      const chEntry = {id:classicCh, colors: chSet ? wrDefaultColors('ch', chSet) : []};
+      // Camisa base cinza-escura (cor 64): na clássica clara a estampa
+      // clara sumia na máscara (ex.: Game Over virava 4 pontinhos).
+      const chEntry = {id:classicCh, colors: chSet && chSet.nc ? Array(chSet.nc).fill('64') : []};
       pieceFig = {ch: chEntry, cp: pieceFig.cp};
       baseFig = {ch: chEntry};
     }
-    const url = wrFigureUrl(pieceFig, wrState.gender, 'l', 2);
-    const baseUrl = wrFigureUrl(baseFig, wrState.gender, 'l', 2);
+    // Mochila e asas ficam atrás do corpo: de frente (direction 2) só
+    // apareciam as alças/fragmentos. De costas (7) a peça aparece inteira.
+    const deCostas = (wrType === 'ca' || wrType === 'cc') && /mochila|\basas?\b/i.test(s.n || '');
+    const dir = deCostas ? 7 : 2;
+    const url = wrFigureUrl(pieceFig, wrState.gender, 'l', dir);
+    const baseUrl = wrFigureUrl(baseFig, wrState.gender, 'l', dir);
     const precoTile = '';
     tiles.push(`<div class="wr-swatch wr-piece-tile wr-loading${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-piece-url="${url}" data-base-url="${baseUrl}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}${precoTile}</div>`);
   }
@@ -1523,11 +1542,6 @@ document.getElementById('wrShareBtn').addEventListener('click', async ()=>{
   const link = url.toString();
   try{ await navigator.clipboard.writeText(link); showToast('Link do visual copiado!'); }
   catch(e){ showToast(link); }
-});
-document.getElementById('wrCopyCodeBtn').addEventListener('click', async ()=>{
-  const code = buildFigureString(wrState.figure);
-  try{ await navigator.clipboard.writeText(code); showToast('Código copiado!'); }
-  catch(e){ showToast(code); }
 });
 /* ===================== fim Guarda-Roupa ===================== */
 

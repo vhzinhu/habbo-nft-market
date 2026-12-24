@@ -156,6 +156,15 @@
   .wr-selected-name{font-weight:700}
   .wr-selected-price{color:var(--wr-orange);font-weight:800;white-space:nowrap}
   .wr-hint{color:var(--wr-muted);font-size:13px;padding:30px 10px;text-align:center}
+  .wr-cabide-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 6px 2px}
+  .wr-cabide-chip{border:1px solid var(--wr-border);background:#fff;color:var(--wr-muted);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+  .wr-cabide-chip.active{color:var(--wr-text);border-color:var(--wr-blue);background:#e3f0fc}
+  .wr-cabide-badge{position:absolute;top:1px;left:1px;width:18px;height:18px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+  .wr-tile-price{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;font-weight:800;color:#7a4d00;background:rgba(255,243,205,.92);border-radius:0 0 8px 8px;text-align:center;padding:1px 0;pointer-events:none}
+  .wr-piece-tile{background-image:linear-gradient(45deg,#eef1f7 25%,transparent 25%),linear-gradient(-45deg,#eef1f7 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eef1f7 75%),linear-gradient(-45deg,transparent 75%,#eef1f7 75%);background-size:14px 14px;background-position:0 0,0 7px,7px -7px,-7px 0}
+  .wr-piece-tile.wr-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--wr-muted);font-size:9.5px;font-weight:700;text-align:center;padding:4px;line-height:1.15}
+  .wr-feira-total{background:#fff8e1;border:1px solid #f0d48a;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#5d4300;line-height:1.45}
+  .wr-feira-total b{font-size:14px}
   @media (max-width:860px){
     .wr-layout{grid-template-columns:1fr}
     .wr-preview-col{order:-1;border-left:0;border-bottom:1px solid var(--wr-border)}
@@ -205,6 +214,7 @@
       <div class="wr-picker-col">
         <div class="wr-group-tabs" id="wrGroupTabs"></div>
         <div class="wr-type-tabs" id="wrTypeTabs"></div>
+        <div class="wr-cabide-bar" id="wrCabideBar"></div>
         <div class="wr-selected-info" id="wrSelectedInfo" style="display:none"></div>
         <div class="wr-swatch-grid" id="wrSwatchGrid"></div>
         <div class="wr-colors" id="wrColors"></div>
@@ -227,6 +237,7 @@
           <button class="btn btn-outline" id="wrResetBtn">Visual padrão</button>
         </div>
         <button class="btn btn-primary" id="wrShareBtn">Compartilhar visual</button>
+        <div class="wr-feira-total" id="wrFeiraTotal" style="display:none"></div>
         <div class="wr-code-box">
           <div class="wr-code-label">Código do visual</div>
           <code id="wrFigureCode"></code>
@@ -814,8 +825,9 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
     const bw = maxX - minX + 1, bh = maxY - minY + 1;
     const tile = document.createElement('canvas'); tile.width = 144; tile.height = 144;
     const tctx = tile.getContext('2d');
-    tctx.imageSmoothingEnabled = false;
-    const scale = Math.min(136 / bw, 136 / bh);
+    const scale = Math.min(136 / bw, 136 / bh, 2.5);
+    tctx.imageSmoothingEnabled = scale < 1;
+    tctx.imageSmoothingQuality = 'high';
     const dw = Math.round(bw * scale), dh = Math.round(bh * scale);
     tctx.drawImage(cv, minX, minY, bw, bh, Math.round((144-dw)/2), Math.round((144-dh)/2), dw, dh);
     return tile.toDataURL('image/png');
@@ -832,10 +844,29 @@ async function wrPaintPieceTiles(grid){
       if (!el.isConnected) continue;
       try{
         const src = await wrPieceOnlyDataUrl(el.dataset.pieceUrl, el.dataset.baseUrl);
-        if (el.isConnected) el.innerHTML = `<img alt="" src="${src}">`;
+        if (!el.isConnected) return;
+        el.querySelectorAll('img,.wr-empty-label').forEach(n=>n.remove());
+        if (src.length < 1500){
+          // Peça que o imaging não renderiza isolada: cabide + nome, sem buraco branco.
+          el.classList.add('wr-empty');
+          const lab = document.createElement('span');
+          lab.className = 'wr-empty-label';
+          lab.textContent = el.dataset.label || 'Sem foto';
+          el.appendChild(lab);
+        }else{
+          const img = document.createElement('img');
+          img.alt = ''; img.src = src;
+          el.prepend(img);
+        }
       }catch(e){
-        // Sem CORS/canvas, tile vazio: nunca mostrar o boneco/rosto inteiro.
-        if (el.isConnected) el.innerHTML = '';
+        // Sem CORS/canvas: placeholder com nome, nunca o boneco/rosto inteiro.
+        if (el.isConnected && !el.querySelector('.wr-empty-label')){
+          el.classList.add('wr-empty');
+          const lab = document.createElement('span');
+          lab.className = 'wr-empty-label';
+          lab.textContent = el.dataset.label || 'Sem foto';
+          el.appendChild(lab);
+        }
       }
     }
   }
@@ -860,6 +891,33 @@ async function wrPaintPieceTiles(grid){
 
 let WARDROBE = null;
 let WARDROBE_PRICES = null;
+let WR_CLASSIF = null;
+let WR_FEIRA = null;
+let wrCabideFilter = 'todos';
+const WR_CABIDES = {
+  'sem-cabide': {label:'Clássico/HC', cor:null},
+  'amarelo': {label:'Cabide amarelo', cor:'#f5b301'},
+  'vermelho': {label:'Cabide vermelho (raro)', cor:'#d92323'},
+  'azul': {label:'Cabide azul (não negociável)', cor:'#2470c9'},
+  'nft': {label:'NFT', cor:'#7b3fe4'}
+};
+function wrCabideIcon(cabide){
+  const c = WR_CABIDES[cabide];
+  if (!c || !c.cor) return '';
+  return `<svg class="wr-cabide-badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a2.2 2.2 0 1 1 2.2 2.2c0 1.5-2.2 1.8-2.2 3.3" fill="none" stroke="${c.cor}" stroke-width="2.2" stroke-linecap="round"/><path d="M12 9.5 3 17a1.6 1.6 0 0 0 1 2.8h16A1.6 1.6 0 0 0 21 17Z" fill="${c.cor}"/></svg>`;
+}
+function wrClassifOf(set){ return (WR_CLASSIF && WR_CLASSIF.sets[String(set.id)]) || null; }
+function wrCabideOf(set){ const c = wrClassifOf(set); return c ? c.cabide : 'sem-cabide'; }
+function wrFeiraOf(set){
+  const c = wrClassifOf(set);
+  if (!c || !c.classname || !WR_FEIRA || !WR_FEIRA.precos) return null;
+  return WR_FEIRA.precos[c.classname] || null;
+}
+function wrFeiraData(){
+  if (!WR_FEIRA || !WR_FEIRA.gerado_em) return '';
+  const d = new Date(WR_FEIRA.gerado_em);
+  return isNaN(d) ? '' : d.toLocaleDateString('pt-BR');
+}
 let wrLoadPromise = null;
 let wrInited = false;
 let wrState = { gender:'M', direction:4, figure:{} };
@@ -1084,11 +1142,55 @@ function renderWrSelectedInfo(){
   const set = current && wrGetSet(wrType, current.id);
   if (!set){ box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = '';
-  box.innerHTML = `<span class="wr-selected-name">${wrItemLabel(set)}</span><span class="wr-selected-price">${wrPriceLabel(set)}</span>`;
+  const cab = WR_CABIDES[wrCabideOf(set)].label;
+  const f = wrFeiraOf(set);
+  const feiraTxt = f && (f.media30d != null || f.menorOferta != null)
+    ? `Feira BR: média ${f.media30d != null ? f.media30d.toLocaleString('pt-BR')+'c' : '—'} · menor oferta ${f.menorOferta != null ? f.menorOferta.toLocaleString('pt-BR')+'c' : '—'}${f.ofertas != null ? ` (${f.ofertas} ofertas)` : ''} · ${wrFeiraData()}`
+    : (wrCabideOf(set)==='amarelo' || wrCabideOf(set)==='vermelho' ? 'Feira BR: sem preço coletado ainda' : '');
+  box.innerHTML = `<span class="wr-selected-name">${wrItemLabel(set)} <small style="color:var(--wr-muted);font-weight:600">· ${cab}${feiraTxt ? ' · ' + feiraTxt : ''}</small></span><span class="wr-selected-price">${wrPriceLabel(set)}</span>`;
+}
+function renderWrCabideBar(){
+  const bar = document.getElementById('wrCabideBar');
+  if (!bar) return;
+  const opts = [['todos','Todos'], ...Object.entries(WR_CABIDES).map(([k,v])=>[k,v.label])];
+  bar.innerHTML = opts.map(([k,label])=>
+    `<button class="wr-cabide-chip${wrCabideFilter===k?' active':''}" data-cabide="${k}">${k!=='todos'&&WR_CABIDES[k].cor?wrCabideIcon(k).replace('wr-cabide-badge',''):''}${label}</button>`
+  ).join('') + (WR_FEIRA && WR_FEIRA.gerado_em ? `<span style="font-size:11.5px;color:var(--wr-muted)">Preços da feira BR de ${wrFeiraData()}${WR_FEIRA.parcial?' (coleta parcial)':''}</span>` : '');
+  bar.querySelectorAll('.wr-cabide-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{ wrCabideFilter = chip.dataset.cabide; renderWrSwatches(); });
+  });
+}
+function renderWrFeiraTotal(){
+  const box = document.getElementById('wrFeiraTotal');
+  if (!box) return;
+  let media = 0, oferta = 0, comPreco = 0, semPreco = 0;
+  const seen = new Set();
+  for (const t of Object.keys(wrState.figure)){
+    const set = wrGetSet(t, wrState.figure[t].id);
+    if (!set) continue;
+    const c = wrClassifOf(set);
+    if (!c || !c.classname || c.cabide==='nft' || c.cabide==='sem-cabide') continue;
+    if (seen.has(c.classname)) continue; // outfit: preço é do conjunto, conta 1x
+    seen.add(c.classname);
+    const f = wrFeiraOf(set);
+    if (f && (f.media30d != null || f.menorOferta != null)){
+      comPreco++;
+      media += f.media30d || 0;
+      oferta += f.menorOferta || 0;
+    }else semPreco++;
+  }
+  if (!comPreco && !semPreco){ box.style.display='none'; return; }
+  box.style.display='';
+  box.innerHTML = comPreco
+    ? `<b>Feira BR do visual: ~${media.toLocaleString('pt-BR')}c</b> de média (menores ofertas somam ${oferta.toLocaleString('pt-BR')}c)${semPreco?` · ${semPreco} peça(s) sem preço na feira`:''}<br><span>Preço de referência da Feira Livre de ${wrFeiraData()}, não é o meu preço de venda.</span>`
+    : `Sem preço da feira para as peças negociáveis deste visual${WR_FEIRA&&WR_FEIRA.parcial?' ainda (coleta parcial, atualiza todo dia)':''}.`;
 }
 function renderWrSwatches(){
+  renderWrCabideBar();
+  renderWrFeiraTotal();
   const grid = document.getElementById('wrSwatchGrid');
-  const sets = wrSetsFor(wrType, wrState.gender);
+  let sets = wrSetsFor(wrType, wrState.gender);
+  if (wrCabideFilter !== 'todos') sets = sets.filter(s=>wrCabideOf(s)===wrCabideFilter);
   if (!sets.length){
     grid.innerHTML = '<div class="wr-hint">Nenhuma peça disponível nessa categoria.</div>';
     renderWrSelectedInfo();
@@ -1113,7 +1215,7 @@ function renderWrSwatches(){
       // Rosto e Corpo: exceção, miniatura recortada do boneco sem cabelo/chapéu.
       const previewFig = {...base, hd: {id:s.id, colors: wrDefaultColors('hd', s)}};
       const url = wrFigureUrl(previewFig, wrState.gender, 'l', 2);
-      tiles.push(`<div class="wr-swatch${current && current.id===s.id?' selected':''}" data-id="${s.id}" title="${wrItemLabel(s)}" style="width:${WR_TILE_W}px;height:${tileH}px;background-image:url('${url}');background-position:-${bgX}px -${bgY}px;background-size:${bgW}px ${bgH}px"></div>`);
+      tiles.push(`<div class="wr-swatch${current && current.id===s.id?' selected':''}" data-id="${s.id}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${tileH}px;background-image:url('${url}');background-position:-${bgX}px -${bgY}px;background-size:${bgW}px ${bgH}px">${wrCabideIcon(wrCabideOf(s))}</div>`);
       continue;
     }
     // Só a peça, sem boneco: figure só com esse tipo e máscara por diferença
@@ -1130,7 +1232,9 @@ function renderWrSwatches(){
     }
     const url = wrFigureUrl(pieceFig, wrState.gender, 'l', 2);
     const baseUrl = wrFigureUrl(baseFig, wrState.gender, 'l', 2);
-    tiles.push(`<div class="wr-swatch wr-piece-tile${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-piece-url="${url}" data-base-url="${baseUrl}" title="${wrItemLabel(s)}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px"></div>`);
+    const feira = wrFeiraOf(s);
+    const precoTile = feira && feira.menorOferta != null ? `<span class="wr-tile-price">${feira.menorOferta.toLocaleString('pt-BR')}c</span>` : '';
+    tiles.push(`<div class="wr-swatch wr-piece-tile${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-piece-url="${url}" data-base-url="${baseUrl}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}${precoTile}</div>`);
   }
   grid.innerHTML = tiles.join('');
   grid.querySelectorAll('.wr-swatch[data-id]').forEach(el=>{
@@ -1158,9 +1262,18 @@ function renderWrSwatches(){
   if (wrType !== 'hd') wrPaintPieceTiles(grid);
 }
 
+async function loadWrClassifFeira(){
+  if (!WR_CLASSIF){
+    try{ const r = await fetch('classificacao.json', {cache:'no-cache'}); if (r.ok) WR_CLASSIF = await r.json(); }catch(e){}
+  }
+  if (!WR_FEIRA){
+    try{ const r = await fetch('precos-feira.json', {cache:'no-cache'}); if (r.ok) WR_FEIRA = await r.json(); }catch(e){}
+  }
+}
 async function initWardrobe(){
   await loadWardrobeData();
   await loadWardrobePrices();
+  await loadWrClassifFeira();
   if (!wrInited){
     loadWrState();
     const params = new URLSearchParams(location.search);

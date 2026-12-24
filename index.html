@@ -920,6 +920,66 @@ function wrFeiraOf(set){
   if (!c || !c.classname || !WR_FEIRA || !WR_FEIRA.precos) return null;
   return WR_FEIRA.precos[c.classname] || null;
 }
+// Preço real dinâmico: busca direto na API pública oficial da Feira Livre BR
+// (sem chave, CORS liberado) só das peças visíveis, em lotes de 20, com cache
+// na sessão. O precos-feira.json vira só reserva se a API falhar.
+const wrFeiraLiveCache = new Set();
+let wrFeiraLiveBusy = false;
+async function wrFetchFeiraLive(sets){
+  if (wrFeiraLiveBusy || !WR_CLASSIF) return;
+  const pendentes = [];
+  for (const s of sets){
+    const c = wrClassifOf(s);
+    if (!c || !c.classname || c.cabide==='sem-cabide' || c.cabide==='nft') continue;
+    if (wrFeiraLiveCache.has(c.classname)) continue;
+    wrFeiraLiveCache.add(c.classname);
+    pendentes.push(c.classname);
+  }
+  if (!pendentes.length) return;
+  wrFeiraLiveBusy = true;
+  if (!WR_FEIRA) WR_FEIRA = {precos:{}};
+  if (!WR_FEIRA.precos) WR_FEIRA.precos = {};
+  let ok = false;
+  try{
+    for (let i=0;i<pendentes.length;i+=20){
+      const lote = pendentes.slice(i,i+20);
+      const r = await fetch('https://www.habbo.com.br/api/public/marketplace/stats/batch', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({roomItems:lote, wallItems:[]})
+      });
+      if (!r.ok) break;
+      const j = await r.json();
+      for (const d of (j.roomItemData||[])){
+        WR_FEIRA.precos[d.item] = {
+          media30d: d.averagePrice!=null ? +d.averagePrice : null,
+          menorOferta: d.currentPrice!=null ? +d.currentPrice : null,
+          ofertas: d.currentOpenOffers!=null ? +d.currentOpenOffers : null
+        };
+        ok = true;
+      }
+      if (i+20 < pendentes.length) await new Promise(res=>setTimeout(res,350));
+    }
+  }catch(e){}
+  wrFeiraLiveBusy = false;
+  if (ok){
+    WR_FEIRA.gerado_em = new Date().toISOString();
+    WR_FEIRA.parcial = false;
+    // Atualiza preço nos tiles já na tela, detalhe e total do visual.
+    document.querySelectorAll('#wrSwatchGrid .wr-swatch[data-id]').forEach(el=>{
+      const set = wrGetSet(wrType, +el.dataset.id);
+      if (!set) return;
+      const f = wrFeiraOf(set);
+      let span = el.querySelector('.wr-tile-price');
+      if (f && f.menorOferta != null){
+        if (!span){ span = document.createElement('span'); span.className='wr-tile-price'; el.appendChild(span); }
+        span.textContent = f.menorOferta.toLocaleString('pt-BR')+'c';
+      } else if (span) span.remove();
+    });
+    renderWrSelectedInfo();
+    renderWrFeiraTotal();
+    renderWrCabideBar();
+  }
+}
 function wrFeiraData(){
   if (!WR_FEIRA || !WR_FEIRA.gerado_em) return '';
   const d = new Date(WR_FEIRA.gerado_em);
@@ -1267,6 +1327,9 @@ function renderWrSwatches(){
   });
   renderWrSelectedInfo();
   if (wrType !== 'hd') wrPaintPieceTiles(grid);
+  // Preço da feira ao vivo das peças da grade + peças do visual montado.
+  const doVisual = Object.entries(wrState.figure).map(([t,e])=>wrGetSet(t,e.id)).filter(Boolean);
+  wrFetchFeiraLive([...sets, ...doVisual]);
 }
 
 async function loadWrClassifFeira(){

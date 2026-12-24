@@ -853,11 +853,12 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
 }
 // Rosto flutuando (hd): o imaging sempre desenha o corpo inteiro, então o
 // tile é pintado em canvas a partir da figure SÓ com o hd (sem roupa do
-// visual) e mascarado na cabeça: medido nos renders size=l (128x220), a
-// cabeça vai de y≈52 até o queixo em y≈105; pescoço/ombros só entram de
-// y≈106 pra baixo, expandindo pras laterais. Corte horizontal em y=105
-// (logo abaixo do queixo, sem cortar queixo/boca) + estreitamento do
-// maxilar abaixo de y=96 (x entre 46 e 89) remove qualquer ombro/tronco.
+// visual) e mascarado na cabeça. Medido nos renders size=l (128x220): a
+// linha do maxilar desce em diagonal de (56,102) até a base do queixo em
+// y≈112-113 (x 68-77); um corte reto em y=105 cortava boca e queixo.
+// A máscara acompanha o maxilar: abaixo de y=96 o limite esquerdo desce
+// com a diagonal e o direito fecha na curva do queixo, terminando em
+// y=113 — queixo inteiro, sem pescoço/ombros/tronco.
 const wrFaceCache = new Map();
 async function wrFaceOnlyDataUrl(url){
   if (wrFaceCache.has(url)) return wrFaceCache.get(url);
@@ -868,11 +869,19 @@ async function wrFaceOnlyDataUrl(url){
     const ctx = cv.getContext('2d', {willReadFrequently:true});
     ctx.drawImage(img, 0, 0);
     const a = ctx.getImageData(0, 0, W, H);
+    // Limites [esquerda, direita] por linha abaixo de y=96, seguindo o
+    // maxilar até a base do queixo (y=112-113).
+    const jaw = {
+      97:[46,89], 98:[46,89], 99:[46,89], 100:[48,87], 101:[48,87],
+      102:[52,87], 103:[52,87], 104:[54,87], 105:[54,87], 106:[56,87],
+      107:[56,87], 108:[58,85], 109:[58,85], 110:[60,82], 111:[60,82],
+      112:[64,78], 113:[64,78]
+    };
     let minX = W, minY = H, maxX = -1, maxY = -1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
       const o = (y * W + x) * 4;
-      const keep = y >= 40 && y <= 105 && x >= 32 && x <= 98 &&
-        (y <= 96 || (x >= 46 && x <= 89));
+      const lim = y <= 96 ? [32, 98] : jaw[y];
+      const keep = y >= 40 && y <= 113 && lim && x >= lim[0] && x <= lim[1];
       if (!keep || a.data[o+3] < 160){ a.data[o+3] = 0; continue; }
       a.data[o+3] = 255;
       if (x < minX) minX = x; if (x > maxX) maxX = x;

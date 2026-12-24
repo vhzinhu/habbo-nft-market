@@ -851,15 +851,59 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
   wrPieceCache.set(cacheKey, promise);
   return promise;
 }
+// Rosto flutuando (hd): o imaging sempre desenha o corpo inteiro, então o
+// tile é pintado em canvas a partir da figure SÓ com o hd (sem roupa do
+// visual) e mascarado na cabeça: medido nos renders size=l (128x220), a
+// cabeça vai de y≈52 até o queixo em y≈105; pescoço/ombros só entram de
+// y≈106 pra baixo, expandindo pras laterais. Corte horizontal em y=105
+// (logo abaixo do queixo, sem cortar queixo/boca) + estreitamento do
+// maxilar abaixo de y=96 (x entre 46 e 89) remove qualquer ombro/tronco.
+const wrFaceCache = new Map();
+async function wrFaceOnlyDataUrl(url){
+  if (wrFaceCache.has(url)) return wrFaceCache.get(url);
+  const promise = (async ()=>{
+    const img = await wrLoadImg(url);
+    const W = 128, H = 220;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d', {willReadFrequently:true});
+    ctx.drawImage(img, 0, 0);
+    const a = ctx.getImageData(0, 0, W, H);
+    let minX = W, minY = H, maxX = -1, maxY = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+      const o = (y * W + x) * 4;
+      const keep = y >= 40 && y <= 105 && x >= 32 && x <= 98 &&
+        (y <= 96 || (x >= 46 && x <= 89));
+      if (!keep || a.data[o+3] < 160){ a.data[o+3] = 0; continue; }
+      a.data[o+3] = 255;
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    ctx.clearRect(0, 0, W, H);
+    ctx.putImageData(a, 0, 0);
+    const tile = document.createElement('canvas'); tile.width = 64; tile.height = 64;
+    if (maxX < 0) return tile.toDataURL('image/png');
+    const bw = maxX - minX + 1, bh = maxY - minY + 1;
+    const tctx = tile.getContext('2d');
+    const scale = Math.min(64 / bw, 64 / bh, 8);
+    tctx.imageSmoothingEnabled = false;
+    const dw = Math.max(1, Math.round(bw * scale)), dh = Math.max(1, Math.round(bh * scale));
+    tctx.drawImage(cv, minX, minY, bw, bh, Math.round((64-dw)/2), Math.round((64-dh)/2), dw, dh);
+    return tile.toDataURL('image/png');
+  })();
+  wrFaceCache.set(url, promise);
+  return promise;
+}
 async function wrPaintPieceTiles(grid){
-  const tiles = [...grid.querySelectorAll('.wr-piece-tile[data-piece-url]')];
+  const tiles = [...grid.querySelectorAll('.wr-piece-tile[data-piece-url],.wr-piece-tile[data-face-url]')];
   let next = 0;
   async function worker(){
     while (next < tiles.length){
       const el = tiles[next++];
       if (!el.isConnected) continue;
       try{
-        const src = await wrPieceOnlyDataUrl(el.dataset.pieceUrl, el.dataset.baseUrl);
+        const src = el.dataset.faceUrl
+          ? await wrFaceOnlyDataUrl(el.dataset.faceUrl)
+          : await wrPieceOnlyDataUrl(el.dataset.pieceUrl, el.dataset.baseUrl);
         if (!el.isConnected) return;
         el.classList.remove('wr-loading');
         el.querySelectorAll('img,.wr-empty-label').forEach(n=>n.remove());
@@ -1320,10 +1364,11 @@ function renderWrSwatches(resetScroll){
   }
   for (const s of sets){
     if (wrType === 'hd'){
-      // Rosto e Corpo: exceção, miniatura recortada do boneco sem cabelo/chapéu.
-      const previewFig = {...base, hd: {id:s.id, colors: wrDefaultColors('hd', s)}};
-      const url = wrFigureUrl(previewFig, wrState.gender, 'l', 2);
-      tiles.push(`<div class="wr-swatch${current && current.id===s.id?' selected':''}" data-id="${s.id}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${tileH}px;background-image:url('${url}');background-repeat:no-repeat;background-position:-${bgX}px -${bgY}px;background-size:${bgW}px ${bgH}px">${wrCabideIcon(wrCabideOf(s))}</div>`);
+      // Rosto flutuando: figure só com o hd (sem cabelo/roupa do visual),
+      // pintado em canvas com máscara na cabeça (wrFaceOnlyDataUrl) — só a
+      // cabeça, sem pescoço/ombros/tronco.
+      const url = wrFigureUrl({hd: {id:s.id, colors: wrDefaultColors('hd', s)}}, wrState.gender, 'l', 2);
+      tiles.push(`<div class="wr-swatch wr-piece-tile wr-loading${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-face-url="${url}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}</div>`);
       continue;
     }
     // Só a peça, sem boneco: figure só com esse tipo e máscara por diferença
@@ -1367,7 +1412,7 @@ function renderWrSwatches(resetScroll){
     });
   });
   renderWrSelectedInfo();
-  if (wrType !== 'hd') wrPaintPieceTiles(grid);
+  wrPaintPieceTiles(grid);
   // Preço da feira ao vivo das peças da grade + peças do visual montado.
   const doVisual = Object.entries(wrState.figure).map(([t,e])=>wrGetSet(t,e.id)).filter(Boolean);
   wrFetchFeiraLive([...sets, ...doVisual]);

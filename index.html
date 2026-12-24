@@ -672,13 +672,14 @@ const TYPE_LABELS = Object.fromEntries(WR_GROUPS.flatMap(g=>g.types).map(x=>[x.t
 // Recortes (em pixels da imagem habbo-imaging size=l, 128x220) de cada região do boneco,
 // medidos manualmente, pra mostrar só a parte relevante de cada categoria nas miniaturas.
 const WR_CROP = {
+  face:  {x:26, y:40,  w:76,  h:72},
   head:  {x:10, y:0,   w:108, h:112},
   torso: {x:12, y:95,  w:104, h:80},
   legs:  {x:18, y:168, w:92,  h:38},
   shoes: {x:18, y:198, w:92,  h:22}
 };
 const WR_CROP_GROUP = {
-  hd:'head', hr:'head', ha:'head', he:'head', ea:'head', fa:'head',
+  hd:'face', hr:'head', ha:'head', he:'head', ea:'head', fa:'head',
   ch:'torso', cc:'torso', cp:'torso', ca:'torso', wa:'torso',
   lg:'legs', sh:'shoes',
   pt:'torso', mc:'torso'

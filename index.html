@@ -1129,9 +1129,8 @@ function wrPriceLabel(set){
   }
   const f = wrFeiraOf(set);
   if (f && (f.menorOferta != null || f.media30d != null)){
-    const menor = f.menorOferta != null ? f.menorOferta.toLocaleString('pt-BR')+'c' : '—';
-    const media = f.media30d != null ? ` <small style="font-weight:600">média ${f.media30d.toLocaleString('pt-BR')}c</small>` : '';
-    return `Feira BR: ${menor}${media}`;
+    const v = f.menorOferta != null ? f.menorOferta : f.media30d;
+    return `valor: ${v.toLocaleString('pt-BR')}c`;
   }
   return 'Preço ainda não cadastrado';
 }
@@ -1209,10 +1208,10 @@ function renderWrSelectedInfo(){
 function renderWrCabideBar(){
   const bar = document.getElementById('wrCabideBar');
   if (!bar) return;
-  const opts = [['todos','Todos'], ...Object.entries(WR_CABIDES).map(([k,v])=>[k,v.label])];
+  const opts = [['todos','Todos'], ...Object.keys(WR_CABIDES).map(k=>[k,''])];
   bar.innerHTML = opts.map(([k,label])=>
-    `<button class="wr-cabide-chip${wrCabideFilter===k?' active':''}" data-cabide="${k}">${k!=='todos'&&WR_CABIDES[k].cor?wrCabideIcon(k).replace('wr-cabide-badge',''):''}${label}</button>`
-  ).join('') + (WR_FEIRA && WR_FEIRA.gerado_em ? `<span style="font-size:11.5px;color:var(--wr-muted)">Preços da feira BR de ${wrFeiraData()}${WR_FEIRA.parcial?' (coleta parcial)':''}</span>` : '');
+    `<button class="wr-cabide-chip${wrCabideFilter===k?' active':''}" data-cabide="${k}" title="${k==='todos'?'Todos':WR_CABIDES[k].label}">${k!=='todos'&&WR_CABIDES[k].cor?wrCabideIcon(k).replace('wr-cabide-badge',''):''}${label}</button>`
+  ).join('');
   bar.querySelectorAll('.wr-cabide-chip').forEach(chip=>{
     chip.addEventListener('click', ()=>{ wrCabideFilter = chip.dataset.cabide; renderWrSwatches(); });
   });
@@ -1238,9 +1237,7 @@ function renderWrFeiraTotal(){
   }
   if (!comPreco && !semPreco){ box.style.display='none'; return; }
   box.style.display='';
-  box.innerHTML = comPreco
-    ? `<b>Feira BR do visual: ~${media.toLocaleString('pt-BR')}c</b> de média (menores ofertas somam ${oferta.toLocaleString('pt-BR')}c)${semPreco?` · ${semPreco} peça(s) sem preço na feira`:''}<br><span>Preço de referência da Feira Livre de ${wrFeiraData()}, não é o meu preço de venda.</span>`
-    : `Sem preço da feira para as peças negociáveis deste visual${WR_FEIRA&&WR_FEIRA.parcial?' ainda (coleta parcial, atualiza todo dia)':''}.`;
+  box.innerHTML = comPreco ? `<b>valor do visual: ${oferta.toLocaleString('pt-BR')}c</b>` : '';
 }
 function renderWrSwatches(){
   renderWrCabideBar();

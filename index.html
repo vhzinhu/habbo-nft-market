@@ -964,17 +964,6 @@ async function wrFetchFeiraLive(sets){
   if (ok){
     WR_FEIRA.gerado_em = new Date().toISOString();
     WR_FEIRA.parcial = false;
-    // Atualiza preço nos tiles já na tela, detalhe e total do visual.
-    document.querySelectorAll('#wrSwatchGrid .wr-swatch[data-id]').forEach(el=>{
-      const set = wrGetSet(wrType, +el.dataset.id);
-      if (!set) return;
-      const f = wrFeiraOf(set);
-      let span = el.querySelector('.wr-tile-price');
-      if (f && f.menorOferta != null){
-        if (!span){ span = document.createElement('span'); span.className='wr-tile-price'; el.appendChild(span); }
-        span.textContent = f.menorOferta.toLocaleString('pt-BR')+'c';
-      } else if (span) span.remove();
-    });
     renderWrSelectedInfo();
     renderWrFeiraTotal();
     renderWrCabideBar();
@@ -1138,6 +1127,12 @@ function wrPriceLabel(set){
     if (p.brl != null) return fmtBRL(p.brl);
     if (p.coins != null) return `${p.coins.toLocaleString('pt-BR')} moedas`;
   }
+  const f = wrFeiraOf(set);
+  if (f && (f.menorOferta != null || f.media30d != null)){
+    const menor = f.menorOferta != null ? f.menorOferta.toLocaleString('pt-BR')+'c' : '—';
+    const media = f.media30d != null ? ` <small style="font-weight:600">média ${f.media30d.toLocaleString('pt-BR')}c</small>` : '';
+    return `Feira BR: ${menor}${media}`;
+  }
   return 'Preço ainda não cadastrado';
 }
 
@@ -1209,12 +1204,7 @@ function renderWrSelectedInfo(){
   const set = current && wrGetSet(wrType, current.id);
   if (!set){ box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = '';
-  const cab = WR_CABIDES[wrCabideOf(set)].label;
-  const f = wrFeiraOf(set);
-  const feiraTxt = f && (f.media30d != null || f.menorOferta != null)
-    ? `Feira BR: média ${f.media30d != null ? f.media30d.toLocaleString('pt-BR')+'c' : '—'} · menor oferta ${f.menorOferta != null ? f.menorOferta.toLocaleString('pt-BR')+'c' : '—'}${f.ofertas != null ? ` (${f.ofertas} ofertas)` : ''} · ${wrFeiraData()}`
-    : (wrCabideOf(set)==='amarelo' || wrCabideOf(set)==='vermelho' ? 'Feira BR: sem preço coletado ainda' : '');
-  box.innerHTML = `<span class="wr-selected-name">${wrItemLabel(set)} <small style="color:var(--wr-muted);font-weight:600">· ${cab}${feiraTxt ? ' · ' + feiraTxt : ''}</small></span><span class="wr-selected-price">${wrPriceLabel(set)}</span>`;
+  box.innerHTML = `<span class="wr-selected-name">${wrItemLabel(set)}</span><span class="wr-selected-price">${wrPriceLabel(set)}</span>`;
 }
 function renderWrCabideBar(){
   const bar = document.getElementById('wrCabideBar');
@@ -1299,8 +1289,7 @@ function renderWrSwatches(){
     }
     const url = wrFigureUrl(pieceFig, wrState.gender, 'l', 2);
     const baseUrl = wrFigureUrl(baseFig, wrState.gender, 'l', 2);
-    const feira = wrFeiraOf(s);
-    const precoTile = feira && feira.menorOferta != null ? `<span class="wr-tile-price">${feira.menorOferta.toLocaleString('pt-BR')}c</span>` : '';
+    const precoTile = '';
     tiles.push(`<div class="wr-swatch wr-piece-tile${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-piece-url="${url}" data-base-url="${baseUrl}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}${precoTile}</div>`);
   }
   grid.innerHTML = tiles.join('');

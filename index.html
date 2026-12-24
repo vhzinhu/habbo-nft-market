@@ -894,6 +894,11 @@ function renderWrSwatches(){
   const current = wrState.figure[wrType];
   const base = {...wrState.figure};
   delete base[wrType];
+  // Ao escolher o rosto, esconde cabelo/chapéu/acessório de cabeça na miniatura (senão cobrem o
+  // rosto inteiro), igual ao editor oficial do Habbo.
+  if (wrType === 'hd'){
+    delete base.hr; delete base.ha; delete base.he;
+  }
   const {tileH, bgW, bgH, bgX, bgY} = wrCropStyleFor(wrType);
   const tiles = [];
   if (!MANDATORY_TYPES.includes(wrType)){

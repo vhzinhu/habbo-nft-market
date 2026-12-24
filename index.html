@@ -147,11 +147,11 @@
   .wr-swatch-color{width:24px;height:24px;border-radius:50%;border:2px solid var(--wr-border);cursor:pointer;padding:0}
   .wr-swatch-color.active{border-color:var(--wr-blue);box-shadow:0 0 0 2px var(--wr-blue)}
   .wr-swatch-grid{display:flex;flex-wrap:wrap;gap:14px 18px;max-height:62vh;overflow-y:auto;padding:14px 10px 14px 4px;scrollbar-width:thin;background:var(--wr-bg)}
-  .wr-swatch{background-color:transparent;border:2px solid transparent;border-radius:10px;cursor:pointer;position:relative;image-rendering:pixelated;flex:0 0 auto;background-repeat:no-repeat}
+  .wr-swatch{background-color:transparent;border:2px solid transparent;border-radius:10px;cursor:pointer;position:relative;image-rendering:auto;flex:0 0 auto;background-repeat:no-repeat}
   .wr-swatch:hover{border-color:var(--wr-border);background-color:var(--wr-soft)}
   .wr-swatch.selected{border-color:var(--wr-blue);background-color:#e3f0fc;box-shadow:0 0 0 1px var(--wr-blue)}
   .wr-swatch.wr-none{color:var(--wr-muted);font-size:11px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;background-image:none !important;border:2px dashed var(--wr-border)}
-  .wr-piece-tile img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block;pointer-events:none}
+  .wr-piece-tile img{width:100%;height:100%;object-fit:contain;image-rendering:auto;display:block;pointer-events:none}
   .wr-selected-info{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--wr-soft);border:1px solid var(--wr-border);border-radius:10px;padding:8px 12px;margin:10px 0 2px;font-size:13px;color:var(--wr-text)}
   .wr-selected-name{font-weight:700}
   .wr-selected-price{color:var(--wr-orange);font-weight:800;white-space:nowrap}
@@ -161,7 +161,7 @@
   .wr-cabide-chip.active{color:var(--wr-text);border-color:var(--wr-blue);background:#e3f0fc}
   .wr-cabide-badge{position:absolute;top:1px;left:1px;width:20px;height:20px;pointer-events:none}
   .wr-tile-price{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;font-weight:800;color:#7a4d00;background:rgba(255,243,205,.92);border-radius:0 0 8px 8px;text-align:center;padding:1px 0;pointer-events:none}
-  .wr-piece-tile{background-image:linear-gradient(45deg,#eef1f7 25%,transparent 25%),linear-gradient(-45deg,#eef1f7 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eef1f7 75%),linear-gradient(-45deg,transparent 75%,#eef1f7 75%);background-size:14px 14px;background-position:0 0,0 7px,7px -7px,-7px 0}
+  .wr-piece-tile{background-color:#f7f9fc}
   .wr-piece-tile.wr-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--wr-muted);font-size:9.5px;font-weight:700;text-align:center;padding:4px;line-height:1.15}
   .wr-feira-total{background:#fff8e1;border:1px solid #f0d48a;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#5d4300;line-height:1.45}
   .wr-feira-total b{font-size:14px}
@@ -703,7 +703,7 @@ const TYPE_LABELS = Object.fromEntries(WR_GROUPS.flatMap(g=>g.types).map(x=>[x.t
 // Recortes (em pixels da imagem habbo-imaging size=l, 128x220) de cada região do boneco,
 // medidos manualmente, pra mostrar só a parte relevante de cada categoria nas miniaturas.
 const WR_CROP = {
-  face:  {x:26, y:40,  w:76,  h:84},
+  face:  {x:33, y:45,  w:64,  h:66}, // só o rosto flutuando, sem pescoço/tronco
   // Cabelo é renderizado de costas (direction 0): o recorte mostra só o
   // cabelo, sem rosto, como nos ícones do editor oficial do Habbo.
   hair:  {x:12, y:12,  w:104, h:100},
@@ -776,8 +776,12 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
     }
     for (let i = 0; i < W * H; i++){
       const o = i * 4;
-      const isSkin = skinColors.has((a.data[o] << 16) | (a.data[o+1] << 8) | a.data[o+2]);
-      if (!isSkin && (a.data[o] !== b.data[o] || a.data[o+1] !== b.data[o+1] || a.data[o+2] !== b.data[o+2] || a.data[o+3] !== b.data[o+3])){
+      // Só descarta cor de pele onde a BASE também é pele (fragmento de
+      // rosto/pescoço); peça clara sobre fundo transparente é mantida.
+      const baseIsSkin = skinColors.has((b.data[o] << 16) | (b.data[o+1] << 8) | b.data[o+2]);
+      const isSkin = baseIsSkin && skinColors.has((a.data[o] << 16) | (a.data[o+1] << 8) | a.data[o+2]);
+      const dist = Math.abs(a.data[o]-b.data[o]) + Math.abs(a.data[o+1]-b.data[o+1]) + Math.abs(a.data[o+2]-b.data[o+2]) + Math.abs(a.data[o+3]-b.data[o+3]);
+      if (!isSkin && dist > 36){
         mask[i] = 1;
         out.data[o] = a.data[o]; out.data[o+1] = a.data[o+1];
         out.data[o+2] = a.data[o+2]; out.data[o+3] = a.data[o+3];
@@ -802,7 +806,7 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
     }
     const largest = comps.reduce((m,c)=>Math.max(m,c.length), 0);
     for (const comp of comps){
-      if (comp.length < 12 && comp.length < largest * 0.25){
+      if (comp.length < 30 && comp.length < largest * 0.08){
         for (const p of comp) out.data[p*4+3] = 0;
       }
     }
@@ -819,17 +823,17 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
     if (maxX < 0){
       // Peça que o imaging não renderiza isolada (ex.: estampas clássicas
       // 3119-3128, óculos 1401): tile vazio, nunca o boneco inteiro.
-      const blank = document.createElement('canvas'); blank.width = 144; blank.height = 144;
+      const blank = document.createElement('canvas'); blank.width = 288; blank.height = 288;
       return blank.toDataURL('image/png');
     }
     const bw = maxX - minX + 1, bh = maxY - minY + 1;
-    const tile = document.createElement('canvas'); tile.width = 144; tile.height = 144;
+    const tile = document.createElement('canvas'); tile.width = 288; tile.height = 288;
     const tctx = tile.getContext('2d');
-    const scale = Math.min(136 / bw, 136 / bh, 2.5);
-    tctx.imageSmoothingEnabled = scale < 1;
+    const scale = Math.min(264 / bw, 264 / bh, 4);
+    tctx.imageSmoothingEnabled = true;
     tctx.imageSmoothingQuality = 'high';
     const dw = Math.round(bw * scale), dh = Math.round(bh * scale);
-    tctx.drawImage(cv, minX, minY, bw, bh, Math.round((144-dw)/2), Math.round((144-dh)/2), dw, dh);
+    tctx.drawImage(cv, minX, minY, bw, bh, Math.round((288-dw)/2), Math.round((288-dh)/2), dw, dh);
     return tile.toDataURL('image/png');
   })();
   wrPieceCache.set(cacheKey, promise);
@@ -1121,12 +1125,46 @@ async function loadWardrobePrices(){
 function wrItemLabel(set){
   return set.n || `Peça clássica #${set.id}`;
 }
+// Preço NFT vem do catálogo: floor Immutable em R$ (mesma conta do catálogo
+// de itens). Usa o CATALOG já carregado; se ainda não tiver preço, busca só
+// esse productCode na API Immutable ao clicar na peça.
+const wrNftPriceCache = new Map();
+function wrNftPriceBRL(set){
+  const c = wrClassifOf(set);
+  if (!c || c.cabide !== 'nft' || !c.classname) return null;
+  if (wrNftPriceCache.has(c.classname)) return wrNftPriceCache.get(c.classname);
+  const item = (CATALOG || []).find(i => i.code === c.classname);
+  return item && item.priceBRL != null ? item.priceBRL : null;
+}
+async function wrFetchNftPrice(set){
+  const c = wrClassifOf(set);
+  if (!c || c.cabide !== 'nft' || !c.classname) return;
+  const atual = wrNftPriceBRL(set);
+  if (atual != null){ wrNftPriceCache.set(c.classname, atual); return; }
+  if (wrNftPriceCache.has(c.classname)) return;
+  wrNftPriceCache.set(c.classname, null);
+  // O preço já é calculado pelo catálogo (floor Immutable em R$); se a
+  // atualização ao vivo ainda não terminou, espera ela e mostra ao chegar.
+  if (typeof refreshLive === 'function') refreshLive();
+  for (let i = 0; i < 30; i++){
+    await new Promise(res => setTimeout(res, 1000));
+    const item = (CATALOG || []).find(i => i.code === c.classname);
+    const v = item && item.priceBRL != null ? item.priceBRL : null;
+    if (v != null){
+      wrNftPriceCache.set(c.classname, v);
+      renderWrSelectedInfo();
+      return;
+    }
+  }
+}
 function wrPriceLabel(set){
   const p = WARDROBE_PRICES && WARDROBE_PRICES[String(set.id)];
   if (p){
     if (p.brl != null) return fmtBRL(p.brl);
     if (p.coins != null) return `${p.coins.toLocaleString('pt-BR')} moedas`;
   }
+  const nft = wrNftPriceBRL(set);
+  if (nft != null) return `valor: ${fmtBRL(nft)}`;
   const f = wrFeiraOf(set);
   if (f && (f.menorOferta != null || f.media30d != null)){
     const v = f.menorOferta != null ? f.menorOferta : f.media30d;
@@ -1137,7 +1175,7 @@ function wrPriceLabel(set){
 
 function wrFigureUrl(fig, gender, size, direction){
   const figStr = buildFigureString(fig);
-  return `${HABBO_IMAGING}?figure=${encodeURIComponent(figStr)}&gender=${gender}&size=${size}&direction=${direction}&head_direction=${direction}&action=std&gesture=sml`;
+  return `${HABBO_IMAGING}?figure=${encodeURIComponent(figStr)}&gender=${gender}&size=${size}&direction=${direction}&head_direction=${direction}&action=std&gesture=std`;
 }
 
 function renderWrPreview(){
@@ -1204,6 +1242,7 @@ function renderWrSelectedInfo(){
   if (!set){ box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = '';
   box.innerHTML = `<span class="wr-selected-name">${wrItemLabel(set)}</span><span class="wr-selected-price">${wrPriceLabel(set)}</span>`;
+  wrFetchNftPrice(set);
 }
 function renderWrCabideBar(){
   const bar = document.getElementById('wrCabideBar');

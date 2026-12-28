@@ -773,45 +773,96 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
         skinColors.add((r << 16) | (g << 8) | bl);
       }
     }
+    // Pixel de pele = cor EXATA da paleta de pele da base (cor vizinha
+    // comia madeira/bege da peça, ex.: cabo da sombrinha). A mão que
+    // segura o item muda de
+    // posição em relação à base, então o fragmento aparece onde a base
+    // NÃO é pele (ex.: mão no travesseiro, mão no cabo da sombrinha) —
+    // por isso a marcação não exige pele na base. Quem decide remover é
+    // a análise de componente abaixo, pra não comer peça bege de verdade.
+    const skinMask = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++){
       const o = i * 4;
-      // Só descarta cor de pele onde a BASE também é pele (fragmento de
-      // rosto/pescoço); peça clara sobre fundo transparente é mantida.
-      const baseIsSkin = skinColors.has((b.data[o] << 16) | (b.data[o+1] << 8) | b.data[o+2]);
       const dist = Math.abs(a.data[o]-b.data[o]) + Math.abs(a.data[o+1]-b.data[o+1]) + Math.abs(a.data[o+2]-b.data[o+2]) + Math.abs(a.data[o+3]-b.data[o+3]);
-      // Só descarta pele quando a mudança é sutil (sombra sobre a pele);
-      // peça bege/clara bem diferente da pele por baixo é peça de verdade.
-      const isSkin = dist <= 70 && baseIsSkin && skinColors.has((a.data[o] << 16) | (a.data[o+1] << 8) | a.data[o+2]);
       // Limiar frouxo e alpha original preservado: o limiar antigo
       // (dist>40, alpha>=160, alpha binarizado) comia borda, lente e
       // detalhe semitransparente — faltava pixel na maioria das fotos.
-      if (!isSkin && dist > 12 && a.data[o+3] >= 24){
+      if (dist > 12 && a.data[o+3] >= 24){
         mask[i] = 1;
         out.data[o] = a.data[o]; out.data[o+1] = a.data[o+1];
         out.data[o+2] = a.data[o+2]; out.data[o+3] = a.data[o+3];
+        if (skinColors.has((a.data[o] << 16) | (a.data[o+1] << 8) | a.data[o+2])){
+          skinMask[i] = 1;
+        }
       }
     }
-    // Remove só ruído de 1-3px. Componente pequeno de verdade (brilho,
-    // botão, fivela, detalhe solto) fica: a limpeza antiga (<30px)
-    // apagava esses detalhes da peça.
-    const seen = new Uint8Array(W * H);
-    const comps = [];
-    for (let i = 0; i < W * H; i++){
-      if (!mask[i] || seen[i]) continue;
-      const comp = [i]; seen[i] = 1;
-      for (let k = 0; k < comp.length; k++){
-        const p = comp[k], x = p % W, y = (p / W) | 0;
-        if (x > 0 && mask[p-1] && !seen[p-1]){ seen[p-1] = 1; comp.push(p-1); }
-        if (x < W-1 && mask[p+1] && !seen[p+1]){ seen[p+1] = 1; comp.push(p+1); }
-        if (y > 0 && mask[p-W] && !seen[p-W]){ seen[p-W] = 1; comp.push(p-W); }
-        if (y < H-1 && mask[p+W] && !seen[p+W]){ seen[p+W] = 1; comp.push(p+W); }
+    const findComps = ()=>{
+      const seen = new Uint8Array(W * H);
+      const comps = [];
+      for (let i = 0; i < W * H; i++){
+        if (!mask[i] || seen[i]) continue;
+        const comp = [i]; seen[i] = 1;
+        for (let k = 0; k < comp.length; k++){
+          const p = comp[k], x = p % W, y = (p / W) | 0;
+          if (x > 0 && mask[p-1] && !seen[p-1]){ seen[p-1] = 1; comp.push(p-1); }
+          if (x < W-1 && mask[p+1] && !seen[p+1]){ seen[p+1] = 1; comp.push(p+1); }
+          if (y > 0 && mask[p-W] && !seen[p-W]){ seen[p-W] = 1; comp.push(p-W); }
+          if (y < H-1 && mask[p+W] && !seen[p+W]){ seen[p+W] = 1; comp.push(p+W); }
+        }
+        comps.push(comp);
       }
-      comps.push(comp);
-    }
+      return comps;
+    };
+    const erase = (p)=>{ mask[p] = 0; out.data[p*4+3] = 0; };
+    // Fragmentos do personagem, cirúrgico por componente:
+    // - componente quase todo pele (>=85%): fragmento solto do corpo,
+    //   sai inteiro (inclui contorno/sombra dele);
+    // - componente desconectado da peça principal e com muita pele
+    //   (>=45% e bem menor que a peça): mão/orelha/manga solta, sai inteiro;
+    // - pele minoria dentro da peça (<60%): sai só o pixel de pele
+    //   (mão encostada no item), o resto da peça fica intacto;
+    // - componente majoritariamente tom de pele (60-85%): é a própria
+    //   peça bege/clara, preserva tudo pra não voltar a faltar pixel.
+    const removedSkin = new Uint8Array(W * H);
+    const comps = findComps();
+    const largest = comps.reduce((m, c)=> Math.max(m, c.length), 0);
     for (const comp of comps){
-      if (comp.length < 4){
-        for (const p of comp) out.data[p*4+3] = 0;
+      let skin = 0;
+      for (const p of comp) if (skinMask[p]) skin++;
+      if (!skin) continue;
+      const frac = skin / comp.length;
+      if (frac >= 0.85 || (frac >= 0.45 && comp.length * 5 < largest)){
+        for (const p of comp){ if (skinMask[p]) removedSkin[p] = 1; erase(p); }
+      }else if (frac < 0.6){
+        for (const p of comp) if (skinMask[p]){ removedSkin[p] = 1; erase(p); }
       }
+    }
+    // Limpeza pós-remoção: ruído de 1-3px sai (componente pequeno de
+    // verdade — brilho, botão, fivela — fica) e o contorno/sombra que
+    // sobra ao redor da pele removida sai se for um resíduo pequeno
+    // encostado nela. Detalhe da peça longe da pele removida não é tocado.
+    const rest = findComps();
+    const largestRest = rest.reduce((m, c)=> Math.max(m, c.length), 0);
+    for (const comp of rest){
+      if (comp.length < 4){
+        for (const p of comp) erase(p);
+        continue;
+      }
+      if (comp.length > 56 || comp.length >= largestRest * 0.05) continue;
+      let touchesRemoved = false;
+      for (const p of comp){
+        const x = p % W, y = (p / W) | 0;
+        for (let dy = -1; dy <= 1 && !touchesRemoved; dy++){
+          for (let dx = -1; dx <= 1; dx++){
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < W && ny >= 0 && ny < H && removedSkin[ny * W + nx]){
+              touchesRemoved = true; break;
+            }
+          }
+        }
+        if (touchesRemoved) break;
+      }
+      if (touchesRemoved) for (const p of comp) erase(p);
     }
     ctx.clearRect(0, 0, W, H);
     ctx.putImageData(out, 0, 0);

@@ -778,19 +778,22 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
       // Só descarta cor de pele onde a BASE também é pele (fragmento de
       // rosto/pescoço); peça clara sobre fundo transparente é mantida.
       const baseIsSkin = skinColors.has((b.data[o] << 16) | (b.data[o+1] << 8) | b.data[o+2]);
-      const isSkin = baseIsSkin && skinColors.has((a.data[o] << 16) | (a.data[o+1] << 8) | a.data[o+2]);
       const dist = Math.abs(a.data[o]-b.data[o]) + Math.abs(a.data[o+1]-b.data[o+1]) + Math.abs(a.data[o+2]-b.data[o+2]) + Math.abs(a.data[o+3]-b.data[o+3]);
-      // Alpha binarizado: pixel semitransparente de borda vira halo/dithering
-      // sujo sobre o fundo do tile, então só entra pixel bem opaco.
-      if (!isSkin && dist > 40 && a.data[o+3] >= 160){
+      // Só descarta pele quando a mudança é sutil (sombra sobre a pele);
+      // peça bege/clara bem diferente da pele por baixo é peça de verdade.
+      const isSkin = dist <= 70 && baseIsSkin && skinColors.has((a.data[o] << 16) | (a.data[o+1] << 8) | a.data[o+2]);
+      // Limiar frouxo e alpha original preservado: o limiar antigo
+      // (dist>40, alpha>=160, alpha binarizado) comia borda, lente e
+      // detalhe semitransparente — faltava pixel na maioria das fotos.
+      if (!isSkin && dist > 12 && a.data[o+3] >= 24){
         mask[i] = 1;
         out.data[o] = a.data[o]; out.data[o+1] = a.data[o+1];
-        out.data[o+2] = a.data[o+2]; out.data[o+3] = 255;
+        out.data[o+2] = a.data[o+2]; out.data[o+3] = a.data[o+3];
       }
     }
-    // Remove pontinhos isolados (olho/queixo/mão que mudam com a peça): ficam
-    // os componentes grandes e os proporcionais ao maior (lentes dos óculos,
-    // par de sapatos, brincos), que são a peça em si.
+    // Remove só ruído de 1-3px. Componente pequeno de verdade (brilho,
+    // botão, fivela, detalhe solto) fica: a limpeza antiga (<30px)
+    // apagava esses detalhes da peça.
     const seen = new Uint8Array(W * H);
     const comps = [];
     for (let i = 0; i < W * H; i++){
@@ -805,9 +808,8 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
       }
       comps.push(comp);
     }
-    const largest = comps.reduce((m,c)=>Math.max(m,c.length), 0);
     for (const comp of comps){
-      if (comp.length < 30 && comp.length < largest * 0.08){
+      if (comp.length < 4){
         for (const p of comp) out.data[p*4+3] = 0;
       }
     }
@@ -829,31 +831,20 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
     }
     const bw = maxX - minX + 1, bh = maxY - minY + 1;
     // Canvas de 64x64 = tamanho exibido da peça no tile de 80px (padrão
-    // Flavin). Nearest-neighbor sempre, sem suavização: pixel art nítida,
-    // sem borrão de upscale. Normalização: a peça cabe na caixa de 64px,
-    // centrada; peça pequena é ampliada até ocupá-la bem (teto 8x), nunca
-    // vaza nem fica minúscula.
+    // Flavin), peça flutuando centrada na caixa de 60px, sem contorno.
     const tile = document.createElement('canvas'); tile.width = 64; tile.height = 64;
     const tctx = tile.getContext('2d');
     // Teto 3.5x: peça minúscula (brinco, piercing) ampliada até 8x virava
-    // um borrão de pixels gigantes. 62px de caixa deixa 1px pro contorno.
-    const scale = Math.min(62 / bw, 62 / bh, 3.5);
-    tctx.imageSmoothingEnabled = false;
+    // um borrão de pixels gigantes. Caixa de 60px no canvas de 64 deixa
+    // respiro em volta: a peça cabe inteira no tile de 80px, sem encostar
+    // na borda nem cortar (Extras largos/altos inclusive). Sem contorno.
+    const scale = Math.min(60 / bw, 60 / bh, 3.5);
+    // Redução com suavização (média de área) pra não descartar coluna/
+    // linha de pixel; ampliação nearest pra pixel art continuar nítida.
+    tctx.imageSmoothingEnabled = scale < 1;
+    if (scale < 1) tctx.imageSmoothingQuality = 'high';
     const dw = Math.max(1, Math.round(bw * scale)), dh = Math.max(1, Math.round(bh * scale));
     const dx = Math.round((64-dw)/2), dy = Math.round((64-dh)/2);
-    // Contorno claro ao redor da peça: armação preta de óculos e peça
-    // escura somiam no fundo escuro do tile. Silhueta clara deslocada
-    // 1px em todas as direções, peça por cima.
-    const sil = document.createElement('canvas'); sil.width = dw; sil.height = dh;
-    const sctx = sil.getContext('2d');
-    sctx.imageSmoothingEnabled = false;
-    sctx.drawImage(cv, minX, minY, bw, bh, 0, 0, dw, dh);
-    sctx.globalCompositeOperation = 'source-in';
-    sctx.fillStyle = 'rgba(219,231,245,.9)';
-    sctx.fillRect(0, 0, dw, dh);
-    for (const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]]){
-      tctx.drawImage(sil, dx+ox, dy+oy);
-    }
     tctx.drawImage(cv, minX, minY, bw, bh, dx, dy, dw, dh);
     return tile.toDataURL('image/png');
   })();

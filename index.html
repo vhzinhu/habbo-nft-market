@@ -135,6 +135,8 @@
   .home-cta{text-align:center;margin-top:30px;padding:18px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:13.5px}
   .home-cta a{color:var(--accent2);font-weight:700;text-decoration:none}
   .home-card img.hc-img{max-height:52px;object-fit:contain}
+  .hc-img-wrap{position:relative;display:inline-block}
+  .hc-bar-badge{position:absolute;bottom:-6px;right:-10px;background:linear-gradient(180deg,#fff,#dfe6f3);color:#16213e;font-weight:800;font-size:11px;line-height:1;padding:4px 6px;border-radius:999px;border:1px solid rgba(0,0,0,.15);box-shadow:0 2px 3px rgba(0,0,0,.35)}
   .home-custom{margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
   .home-custom-title{font-size:13.5px;color:var(--muted);margin-bottom:10px}
   .home-custom-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -414,7 +416,7 @@ function renderHome(){
   const coinsGrid = document.getElementById("homeCoinsGrid");
   coinsGrid.innerHTML = HOME_COINS.map(c => `
     <div class="home-card">
-      <img class="hc-img" src="${IMG_COINS}" alt="Moedas">
+      <span class="hc-img-wrap"><img class="hc-img" src="${IMG_COINS}" alt="Moedas"><span class="hc-bar-badge">x${Math.round(c.qty/50)}</span></span>
       <div class="hc-title">${c.qty} moedas</div>
       <div class="hc-price">${fmtBRL(c.price)}</div>
       <button class="btn btn-primary" data-pack="${c.qty}">Adicionar ao carrinho</button>

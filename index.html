@@ -199,6 +199,9 @@
   .mk-card:hover{transform:translateY(-3px);border-color:var(--accent)}
   .mk-imgwrap{height:128px;background:radial-gradient(circle at 50% 30%,#232b4a,#0e1326 75%);display:flex;align-items:center;justify-content:center;position:relative}
   .mk-tile{background-repeat:no-repeat;image-rendering:pixelated;flex:0 0 auto}
+  .mk-foto{max-width:104px;max-height:104px;image-rendering:pixelated;position:relative;z-index:1}
+  .mk-row-scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+  .mk-row-scroll .mk-chip{flex:0 0 auto}
   .mk-sem-foto{color:var(--muted);font-size:11px;font-weight:700;text-align:center;padding:0 14px;line-height:1.4}
   .mk-imgwrap .wr-cabide-badge{width:26px;height:23px;top:8px;left:8px}
   .mk-info{padding:11px 13px 13px;display:flex;flex-direction:column;flex:1}
@@ -298,7 +301,8 @@
     </div>
     <div class="mk-controls">
       <div class="mk-search"><span>🔍</span><input id="mkSearch" type="text" placeholder="Buscar no mercado pelo nome..."></div>
-      <div class="mk-row" id="mkTipoChips"><span class="mk-row-label">Categoria</span></div>
+      <div class="mk-row" id="mkTipoChips"><span class="mk-row-label">Tipo</span></div>
+      <div class="mk-row mk-row-scroll" id="mkCatChips"><span class="mk-row-label">Categoria</span></div>
       <div class="mk-row">
         <span class="mk-row-label">Cabide</span>
         <span id="mkCabideChips" style="display:contents"></span>
@@ -1790,17 +1794,19 @@ document.getElementById('wrShareBtn').addEventListener('click', async ()=>{
 /* ===================== fim Guarda-Roupa ===================== */
 
 /* ===================== Mercado: Feira Livre (referência) =====================
-   Base estilo mercado do Flavin, com os dados que já temos no repo:
-   - Itens: classificacao.json (classname + cabide) cruzado com wardrobe.json
-     (nome PT + tipo). Só cabide amarelo/vermelho/azul. Um classname é um item
-     da feira que pode reunir várias peças (sets) do guarda-roupa, então o
-     card é por classname (deduplicado), com a foto da peça representativa
-     tirada dos tiles pré-gerados (tiles/ atlas .webp.b64 + index.json, célula 64px).
+   Base estilo mercado do Flavin, catálogo COMPLETO da feira (18 mil+ itens):
+   - Itens: mercado-itens.json (gerado por scripts/gerar-mercado-itens.py do
+     furnidata_json oficial BR: todos os mobis de chão/parede + visuais,
+     deduplicado por classname, variantes de cor incluídas como na feira).
+     Foto do visual sai dos tiles pré-gerados (peça representativa); foto do
+     mobi vem do render público do furni.info por classname, com fallback
+     "sem foto" se não existir. Se o JSON falhar, cai pro catálogo antigo
+     (classificacao.json × wardrobe.json, só visuais).
    - Preço: API pública oficial da Feira Livre BR (a mesma do provador),
-     POST /api/public/marketplace/stats/batch em lotes de 20 classnames.
-     LIMITAÇÃO: a API não lista a feira inteira, só consulta classnames
-     conhecidos — por isso o mercado cobre os itens do nosso catálogo
-     conhecido, não tudo que está à venda na feira.
+     POST /api/public/marketplace/stats/batch em lotes de 20 (mobis de chão
+     e visuais em roomItems, itens de parede em wallItems). A API não lista
+     a feira inteira, só consulta classnames — por isso a lista vem do
+     furnidata e o preço é consultado só dos cards exibidos.
    - Performance: nada é buscado ao abrir o site; ao abrir a aba, só os
      primeiros cards exibidos (MK_PAGE) têm preço buscado, em lotes de 20
      com pausa entre lotes. "Mostrar mais"/busca/categoria ampliam o conjunto
@@ -1814,13 +1820,15 @@ document.getElementById('wrShareBtn').addEventListener('click', async ()=>{
 const MK_PAGE = 60;
 const MK_TTL_MS = 10 * 60 * 1000;
 const MK_CACHE_KEY = 'shnft_mercado_precos_v1';
-const MK_CABIDES = ['amarelo', 'vermelho', 'azul'];
+const MK_CABIDES = ['amarelo', 'vermelho', 'azul', 'nft'];
+const MK_CABIDE_IDX = ['amarelo', 'vermelho', 'azul', 'nft', 'sem-cabide'];
+const MK_TIPOS = ['mobi', 'parede', 'visual'];
 // Peça representativa do conjunto: tronco/cabeça primeiro (foto mais
 // reconhecível), acessórios por último.
 const MK_TIPO_PRIORIDADE = ['ch','cc','ha','hr','lg','ca','he','sh','fa','ea','wa','hd','mc','pt','cp'];
 let mkItems = [];
 let mkInited = false;
-let mkState = { q:'', tipo:'todos', cabide:'todos', sort:'nome', shown:MK_PAGE };
+let mkState = { q:'', tipo:'todos', categoria:'todas', cabide:'todos', sort:'nome', shown:MK_PAGE };
 const mkPrecos = new Map(); // classname -> {menor, media, ofertas, ts}
 const mkFalhas = new Set(); // classnames cuja última busca falhou (sem retry automático)
 let mkFetching = false;
@@ -1847,7 +1855,28 @@ function mkTileFor(tipo, gender, id){
   }
   return null;
 }
-function mkBuildItems(){
+// Catálogo completo: mercado-itens.json (arrays compactos do furnidata BR).
+function mkBuildItems(data){
+  const cats = data.categorias || [];
+  mkItems = (data.itens || []).map(linha => {
+    const [classname, nome, catIdx, tipoIdx, cabideIdx, negociavel, tileRep] = linha;
+    let tile = null;
+    if (tileRep){
+      const [tipo, id, genero] = tileRep.split(':');
+      tile = mkTileFor(tipo, genero, parseInt(id, 10));
+    }
+    return {
+      classname, nome,
+      categoria: (cats[catIdx] || [])[1] || 'Outros',
+      tipo: MK_TIPOS[tipoIdx] || 'mobi',
+      cabide: MK_CABIDE_IDX[cabideIdx] || 'amarelo',
+      negociavel: !!negociavel,
+      busca: mkNorm(nome + ' ' + classname),
+      tile
+    };
+  });
+}
+function mkBuildItemsFallback(){
   const porTipoId = new Map();
   const porId = new Map();
   for (const [tipo, info] of Object.entries(WARDROBE.settypes)){
@@ -1887,8 +1916,9 @@ function mkBuildItems(){
     return {
       classname: item.classname,
       cabide: item.cabide,
-      tipos: [...item.tipos],
-      tipoPrincipal: rep.tipo,
+      tipo: 'visual',
+      categoria: TYPE_LABELS[rep.tipo] || rep.tipo,
+      negociavel: true,
       nome,
       busca: mkNorm(nome + ' ' + item.classname),
       tile: mkTileFor(rep.tipo, rep.gender, rep.id)
@@ -1915,7 +1945,8 @@ function mkSaveCache(){
 function mkFiltered(){
   const q = mkNorm(mkState.q);
   return mkItems.filter(item =>
-    (mkState.tipo === 'todos' || item.tipos.includes(mkState.tipo)) &&
+    (mkState.tipo === 'todos' || item.tipo === mkState.tipo) &&
+    (mkState.categoria === 'todas' || item.categoria === mkState.categoria) &&
     (mkState.cabide === 'todos' || item.cabide === mkState.cabide) &&
     (!q || q.split(/\s+/).every(parte => item.busca.includes(parte)))
   );
@@ -1976,7 +2007,11 @@ function mkCardHtml(item){
     const pronta = wrAtlasUrlPronta.get(a.arquivo);
     foto = `<span class="mk-tile" data-mk-atlas="${mkEsc(a.arquivo)}" data-mk-atlas-hash="${mkEsc(a.hash || '')}" style="width:96px;height:96px;${pronta ? `background-image:url('${pronta}');` : ''}background-size:${Math.round(a.largura*escala)}px ${Math.round(a.altura*escala)}px;background-position:-${Math.round(item.tile.x*escala)}px -${Math.round(item.tile.y*escala)}px"></span>`;
   }else{
-    foto = `<span class="mk-sem-foto">sem foto<br>no catálogo</span>`;
+    // Mobi/parede (e visual sem tile): render público do furni.info por
+    // classname, carregado só quando o card aparece; se não existir (404),
+    // some e fica o "sem foto" atrás. Não pré-geramos 18 mil imagens.
+    foto = `<span class="mk-sem-foto">sem foto<br>no catálogo</span>` +
+      `<img class="mk-foto" loading="lazy" alt="" src="https://api.furni.info/v1/render/furni/${encodeURIComponent(item.classname)}.png" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" style="position:absolute">`;
   }
   let preco;
   if (p && p.menor != null){
@@ -1996,13 +2031,13 @@ function mkCardHtml(item){
   }else{
     preco = `<div class="mk-sem-preco">Buscando preço…</div><div class="mk-sub"></div>`;
   }
-  const tipoLabel = TYPE_LABELS[item.tipoPrincipal] || item.tipoPrincipal;
+  const tipoLabel = { mobi:'Mobi', parede:'Parede', visual:'Visual' }[item.tipo] || item.tipo;
   const cabideLabel = (WR_CABIDES[item.cabide] || {}).label || item.cabide;
   return `<a class="mk-card" href="${mkWaLink(item)}" target="_blank" rel="noopener" title="Perguntar no WhatsApp sobre ${mkEsc(item.nome)}">
-    <div class="mk-imgwrap">${foto}${wrCabideIcon(item.cabide)}</div>
+    <div class="mk-imgwrap">${foto}${item.tipo === 'visual' || item.cabide === 'nft' ? wrCabideIcon(item.cabide) : ''}</div>
     <div class="mk-info">
       <div class="mk-name">${mkEsc(item.nome)}</div>
-      <div class="mk-meta">${mkEsc(tipoLabel)} · ${mkEsc(cabideLabel)}</div>
+      <div class="mk-meta">${mkEsc(tipoLabel)} · ${mkEsc(item.categoria)} · ${mkEsc(cabideLabel)}${item.negociavel ? '' : ' · não negociável'}</div>
       ${preco}
       <div class="mk-buy">Perguntar no WhatsApp</div>
     </div>
@@ -2013,7 +2048,7 @@ function mkRenderStatus(){
   const carregados = Math.min(mkState.shown, filtrados.length);
   const comPreco = mkLoadedItems().filter(i => mkPrecoDe(i)).length;
   let txt = `Mostrando ${carregados.toLocaleString('pt-BR')} de ${filtrados.length.toLocaleString('pt-BR')} itens` +
-    (filtrados.length !== mkItems.length ? ` (mercado com ${mkItems.length.toLocaleString('pt-BR')} itens conhecidos)` : '') +
+    (filtrados.length !== mkItems.length ? ` (feira com ${mkItems.length.toLocaleString('pt-BR')} itens no catálogo)` : '') +
     `. Preço buscado só dos itens exibidos (${comPreco.toLocaleString('pt-BR')} já consultados).`;
   if (mkState.sort !== 'nome'){
     txt += ' Ordenação por preço/ofertas vale entre os itens já carregados — use busca, categoria ou "Mostrar mais" pra ampliar.';
@@ -2071,14 +2106,17 @@ async function mkEnsurePrecos(force){
       const lote = pendentes.slice(i, i + 20);
       const r = await fetch('https://www.habbo.com.br/api/public/marketplace/stats/batch', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ roomItems: lote.map(x => x.classname), wallItems: [] })
+        body: JSON.stringify({
+          roomItems: lote.filter(x => x.tipo !== 'parede').map(x => x.classname),
+          wallItems: lote.filter(x => x.tipo === 'parede').map(x => x.classname)
+        })
       });
       if (!r.ok){
         const e = new Error('feira HTTP ' + r.status); e.status = r.status; throw e;
       }
       const j = await r.json();
       const retornados = new Set();
-      for (const d of (j.roomItemData || [])){
+      for (const d of [...(j.roomItemData || []), ...(j.wallItemData || [])]){
         retornados.add(d.item);
         // currentPrice/averagePrice 0 = sem oferta/sem venda, não é preço zero.
         mkPrecos.set(d.item, {
@@ -2123,21 +2161,36 @@ function mkResetAndRender(){
   mkEnsurePrecos(false);
 }
 function mkRenderChips(){
+  const conta = fn => mkItems.reduce((n, i) => n + (fn(i) ? 1 : 0), 0);
+  const chip = (attr, valor, rotulo, ativo, n) =>
+    `<button type="button" class="mk-chip${ativo ? ' active' : ''}" ${attr}="${mkEsc(valor)}">${mkEsc(rotulo)} <span class="mk-count">${n.toLocaleString('pt-BR')}</span></button>`;
   const tipoWrap = document.getElementById('mkTipoChips');
-  const contagem = tipo => mkItems.filter(i => i.tipos.includes(tipo)).length;
-  const tipos = SETTYPE_ORDER.filter(t => contagem(t) > 0);
-  tipoWrap.innerHTML = '<span class="mk-row-label">Categoria</span>' +
-    `<button type="button" class="mk-chip${mkState.tipo==='todos'?' active':''}" data-mk-tipo="todos">Todos <span class="mk-count">${mkItems.length.toLocaleString('pt-BR')}</span></button>` +
-    tipos.map(t => `<button type="button" class="mk-chip${mkState.tipo===t?' active':''}" data-mk-tipo="${t}">${mkEsc(TYPE_LABELS[t] || t)} <span class="mk-count">${contagem(t).toLocaleString('pt-BR')}</span></button>`).join('');
+  const tipos = [['todos', 'Todos'], ['mobi', 'Mobis'], ['visual', 'Visuais'], ['parede', 'Parede']];
+  tipoWrap.innerHTML = '<span class="mk-row-label">Tipo</span>' +
+    tipos.map(([v, r]) => chip('data-mk-tipo', v, r, mkState.tipo === v,
+      v === 'todos' ? mkItems.length : conta(i => i.tipo === v))).join('');
   tipoWrap.querySelectorAll('[data-mk-tipo]').forEach(el => el.addEventListener('click', () => {
     mkState.tipo = el.dataset.mkTipo;
     mkRenderChips();
     mkResetAndRender();
   }));
+  const catWrap = document.getElementById('mkCatChips');
+  const porCat = new Map();
+  for (const i of mkItems) porCat.set(i.categoria, (porCat.get(i.categoria) || 0) + 1);
+  const cats = [...porCat.entries()].sort((a, b) => b[1] - a[1]);
+  catWrap.innerHTML = '<span class="mk-row-label">Categoria</span>' +
+    chip('data-mk-cat', 'todas', 'Todas', mkState.categoria === 'todas', mkItems.length) +
+    cats.map(([c, n]) => chip('data-mk-cat', c, c, mkState.categoria === c, n)).join('');
+  catWrap.querySelectorAll('[data-mk-cat]').forEach(el => el.addEventListener('click', () => {
+    mkState.categoria = el.dataset.mkCat;
+    mkRenderChips();
+    mkResetAndRender();
+  }));
   const cabWrap = document.getElementById('mkCabideChips');
-  const cabLabel = { todos:'Todos', amarelo:'Amarelo', vermelho:'Vermelho (raro)', azul:'Azul' };
+  const cabLabel = { todos:'Todos', amarelo:'Amarelo', vermelho:'Vermelho (raro)', azul:'Azul', nft:'NFT' };
   cabWrap.innerHTML = ['todos', ...MK_CABIDES].map(c =>
-    `<button type="button" class="mk-chip${mkState.cabide===c?' active':''}" data-mk-cabide="${c}">${cabLabel[c]}</button>`).join('');
+    chip('data-mk-cabide', c, cabLabel[c], mkState.cabide === c,
+      c === 'todos' ? mkItems.length : conta(i => i.cabide === c))).join('');
   cabWrap.querySelectorAll('[data-mk-cabide]').forEach(el => el.addEventListener('click', () => {
     mkState.cabide = el.dataset.mkCabide;
     mkRenderChips();
@@ -2148,15 +2201,23 @@ async function initMarket(){
   if (mkInited){ mkRenderGrid(); mkEnsurePrecos(false); return; }
   mkInited = true;
   document.getElementById('mkIntro').textContent =
-    `Preços de referência da Feira Livre do Habbo BR (menor oferta e média de 30 dias, em créditos), ` +
-    `convertidos a ${fmtBRL(MOEDA_BRL)} por moeda. Não são preços de venda do Vitor: ` +
-    `clique num item pra perguntar disponibilidade e valor no WhatsApp.`;
+    `Catálogo completo da Feira Livre do Habbo BR, com preços de referência ` +
+    `(menor oferta e média de 30 dias, em créditos) convertidos a ${fmtBRL(MOEDA_BRL)} por moeda. ` +
+    `Não são preços de venda do Vitor: clique num item pra perguntar disponibilidade e valor no WhatsApp.`;
   try{
-    await Promise.all([loadWardrobeData(), loadWrTilesIndex()]);
-    await loadWrClassifFeira();
-    if (!WARDROBE || !WR_CLASSIF) throw new Error('dados do mercado indisponíveis');
     mkLoadCache();
-    mkBuildItems();
+    await loadWrTilesIndex();
+    try{
+      const r = await fetch('mercado-itens.json');
+      if (!r.ok) throw new Error('mercado-itens.json HTTP ' + r.status);
+      mkBuildItems(await r.json());
+      if (!mkItems.length) throw new Error('mercado-itens.json vazio');
+    }catch(e){
+      // Reserva: catálogo antigo só de visuais, se o JSON completo faltar.
+      await Promise.all([loadWardrobeData(), loadWrClassifFeira()]);
+      if (!WARDROBE || !WR_CLASSIF) throw e;
+      mkBuildItemsFallback();
+    }
   }catch(e){
     document.getElementById('mkStatus').textContent =
       'Não consegui carregar a lista de itens do mercado agora. Recarregue a página pra tentar de novo.';

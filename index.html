@@ -298,6 +298,21 @@
     .mk-info{padding:9px 10px 11px}
     .view-tab{padding:9px 12px;font-size:13px}
   }
+
+@media(max-width:640px){
+  nav,.tabs,.topbar{overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+  nav button,.tab-btn{white-space:nowrap;flex:0 0 auto;font-size:13px;padding:8px 10px}
+  body{overflow-x:hidden}
+  .mk-grid{grid-template-columns:repeat(2,1fr)!important}
+  .mk-filtros,.mk-chips{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}
+}
+
+@media(max-width:640px){
+  .view-tabs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .view-tabs::-webkit-scrollbar{display:none}
+  .view-tab{white-space:nowrap;flex:0 0 auto;font-size:13px;padding:8px 10px}
+}
 </style>
 </head>
 <body>
@@ -464,12 +479,13 @@
 const WHATSAPP_NUMBER = "5561991902826";
 /* =====================================================================
    COTAÇÃO MOEDA/CRÉDITO -> R$  (usada só na aba Mercado / Feira Livre)
-   PROVISÓRIO: R$ 0,07 por moeda — referência do Flavin (100 moedas =
-   R$ 7,00 na página /habbo dele). NÃO é preço confirmado do Vitor:
+   Preço de venda do Vitor: 100 moedas = R$ 21,50.
    confirmar com ele e ajustar AQUI, neste único lugar. Todo o resto do
    código lê esta constante; não espalhar o número pelo código.
    ===================================================================== */
-const MOEDA_BRL = 0.07; // R$ por moeda/crédito — PROVISÓRIO, confirmar com o Vitor
+const SINONIMOS={trono:'throne',dragao:'dragon',cadeira:'chair',sofa:'sofa',mesa:'table',cama:'bed',geladeira:'fridge',fogao:'stove',banheira:'bath',privada:'toilet',pia:'sink',espelho:'mirror',lampada:'lamp',tapete:'rug',planta:'plant',flor:'flower',arvore:'tree',cachorro:'dog',gato:'cat',cavalo:'horse',urso:'bear',coelho:'rabbit',pinguim:'penguin',peixe:'fish',passaro:'bird',borboleta:'butterfly',coroa:'crown',chapeu:'hat',oculos:'glasses',cabelo:'hair',camisa:'shirt',calca:'pants',sapato:'shoes',vestido:'dress',asa:'wings',espada:'sword',escudo:'shield',moeda:'coin',ouro:'gold',prata:'silver',diamante:'diamond',coracao:'heart',estrela:'star',lua:'moon',sol:'sun',natal:'christmas',halloween:'halloween',pascoa:'easter',verao:'summer',inverno:'winter',praia:'beach',castelo:'castle',casa:'house',carro:'car',barco:'boat',aviao:'plane',trem:'train',bicicleta:'bike',bola:'ball',guitarra:'guitar',piano:'piano',livro:'book',telefone:'phone',computador:'computer',tv:'television',camera:'camera',relogio:'clock',chave:'key',porta:'door',janela:'window',escada:'stairs',ponte:'bridge',fonte:'fountain',estatua:'statue',quadro:'painting',poster:'poster',bandeira:'flag',presente:'gift',bolo:'cake',pizza:'pizza',sorvete:'ice cream',cafe:'coffee',cha:'tea'};
+function expandirBusca(q){const n=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const termos=[n];n.split(/\s+/).forEach(w=>{if(SINONIMOS[w])termos.push(SINONIMOS[w])});return termos}
+const MOEDA_BRL = 21.50/100; // R$ por moeda: preço de venda do Vitor (100 moedas = R$ 21,50 na tela inicial)
 const CAT_COLORS = {furni:"var(--cat-furni)",clothes:"var(--cat-clothes)",pets:"var(--cat-pets)",tokens:"var(--cat-tokens)",addons:"var(--cat-addons)"};
 const CAT_LABELS = {furni:"Furni",clothes:"Clothes",pets:"Pet",tokens:"Token",addons:"Add-on"};
 
@@ -889,7 +905,7 @@ function placeholderIcon(item, color){
 
 function matchesFilters(item){
   if (state.category !== "all" && item.category !== state.category) return false;
-  if (state.query && !item.name.toLowerCase().includes(state.query.toLowerCase())) return false;
+  if (state.query && !expandirBusca(state.query).some(t=>item.name.toLowerCase().includes(t))) return false;
   return true;
 }
 
@@ -1843,7 +1859,7 @@ function renderWrCabideBar(){
   if (!bar) return;
   const opts = [['todos','Todos'], ...Object.keys(WR_CABIDES).map(k=>[k,''])];
   bar.innerHTML = opts.map(([k,label])=>
-    `<button class="wr-cabide-chip${wrCabideFilter===k?' active':''}" data-cabide="${k}" title="${k==='todos'?'Todos':WR_CABIDES[k].label}">${k!=='todos'&&WR_CABIDES[k].cor?wrCabideIcon(k).replace('wr-cabide-badge',''):''}${label}</button>`
+    `<button class="wr-cabide-chip${wrCabideFilter===k?' active':''}" data-cabide="${k}" title="${k==='todos'?'Todos':WR_CABIDES[k].label}">${k!=='todos'&&WR_CABIDES[k].cor?wrCabideIcon(k).replace('wr-cabide-badge',''):''}${label||(k==='sem-cabide'?'Clássico':'')}</button>`
   ).join('');
   bar.querySelectorAll('.wr-cabide-chip').forEach(chip=>{
     chip.addEventListener('click', ()=>{ wrCabideFilter = chip.dataset.cabide; renderWrSwatches(true); });
@@ -2344,7 +2360,7 @@ function mkCardHtml(item){
     // classname, carregado só quando o card aparece; se não existir (404),
     // some e fica o "sem foto" atrás. Não pré-geramos 18 mil imagens.
     foto = `<span class="mk-sem-foto">sem foto<br>no catálogo</span>` +
-      `<img class="mk-foto" loading="lazy" alt="" src="https://api.furni.info/v1/render/furni/${encodeURIComponent(item.classname)}.png" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" style="position:absolute">`;
+      `<img class="mk-foto" loading="lazy" alt="" src="https://api.furni.info/v1/render/furni/${encodeURIComponent(item.classname)}.png" onload="this.previousElementSibling.style.display='none'" onerror="if(!this.dataset.alt){this.dataset.alt=1;this.src=this.src.replace('/render/furni/','/render/clothing/').replace('.png','.png?size=icon')}else{this.remove()}" style="position:absolute">`;
   }
   let preco;
   if (p && p.menor != null){

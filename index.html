@@ -224,6 +224,7 @@
   .wr-swatch.selected{border:3px solid #22d3ee;box-shadow:0 0 0 1px rgba(34,211,238,.45)}
   .wr-swatch.wr-none{color:#cbd5e1;font-size:11px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;background-color:#2f3e55;border:2px dashed #64748b}
   .wr-piece-tile img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated;display:block;pointer-events:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;animation:wrFadeIn .18s ease-out}
+  .wr-atlas-tile{width:64px;height:64px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;background-repeat:no-repeat;image-rendering:pixelated;background-image:var(--wr-atlas-img);background-size:var(--wr-atlas-w) var(--wr-atlas-h);animation:wrFadeIn .18s ease-out}
   @keyframes wrFadeIn{from{opacity:0}to{opacity:1}}
   .wr-piece-tile.wr-loading::before{content:'';position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#475569;animation:wrPulse 1s ease-in-out infinite}
   @keyframes wrPulse{0%,100%{opacity:.45;transform:scale(.88)}50%{opacity:.95;transform:scale(1)}}
@@ -248,6 +249,55 @@
     .wr-group-tab{min-width:70px;padding:7px 10px 9px}
     .wr-swatch-grid{max-height:48vh}
   }
+
+  /* Mercado / Feira Livre — mesmo tema escuro do catálogo. */
+  #marketView{--mk-soft:#1b2740;--mk-border:#35466b;--mk-muted:#a7b2d1}
+  .mk-head{background:var(--mk-soft);border:1px solid var(--mk-border);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  .mk-head h2{margin:0 0 6px;font-size:20px}
+  .mk-head p{margin:0;color:var(--mk-muted);font-size:13px;line-height:1.5;max-width:860px}
+  .mk-controls{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .mk-search{display:flex;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 12px;gap:8px}
+  .mk-search input{flex:1;background:transparent;border:0;outline:0;color:var(--text);font-size:14px;min-width:0}
+  .mk-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .mk-row-label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+  .mk-chip{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:var(--muted);white-space:nowrap}
+  .mk-chip:hover{color:var(--text)}
+  .mk-chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .mk-chip .mk-count{opacity:.75;font-size:11px}
+  .mk-status{font-size:12.5px;color:var(--muted);line-height:1.5;margin:2px 0 12px}
+  .mk-erro{display:none;background:#3a1d24;border:1px solid #8a3a4a;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:12px;align-items:center;gap:12px;flex-wrap:wrap}
+  .mk-erro.show{display:flex}
+  .mk-erro button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px}
+  .mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .mk-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;transition:transform .15s,border-color .15s}
+  .mk-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .mk-imgwrap{height:128px;background:radial-gradient(circle at 50% 30%,#232b4a,#0e1326 75%);display:flex;align-items:center;justify-content:center;position:relative}
+  .mk-tile{background-repeat:no-repeat;image-rendering:pixelated;flex:0 0 auto}
+  .mk-foto{max-width:104px;max-height:104px;image-rendering:pixelated;position:relative;z-index:1}
+  .mk-row-scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+  .mk-row-scroll .mk-chip{flex:0 0 auto}
+  .mk-sem-foto{color:var(--muted);font-size:11px;font-weight:700;text-align:center;padding:0 14px;line-height:1.4}
+  .mk-imgwrap .wr-cabide-badge{width:26px;height:23px;top:8px;left:8px}
+  .mk-info{padding:11px 13px 13px;display:flex;flex-direction:column;flex:1}
+  .mk-name{font-size:14px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+  .mk-meta{font-size:11.5px;color:var(--muted);margin:4px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mk-price{font-size:19px;font-weight:800;color:var(--accent2);line-height:1.15;margin-top:auto}
+  .mk-price span{font-size:12px;font-weight:600;color:var(--muted)}
+  .mk-brl{font-size:14px;font-weight:700;color:var(--green);margin-top:2px}
+  .mk-sub{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.45;min-height:16px}
+  .mk-sem-preco{font-size:13px;font-weight:600;color:var(--muted);margin-top:auto}
+  .mk-buy{margin-top:11px;background:#1faa55;color:#fff;text-align:center;padding:9px;border-radius:9px;font-size:13px;font-weight:700}
+  .mk-card:hover .mk-buy{background:#25c163}
+  .mk-mais{display:block;margin:20px auto 0;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 26px;font-size:14px;font-weight:700;cursor:pointer}
+  .mk-mais:hover{border-color:var(--accent)}
+  @media (max-width:560px){
+    .mk-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+    .mk-imgwrap{height:104px}
+    .mk-name{font-size:12.5px;min-height:32px}
+    .mk-price{font-size:16px}
+    .mk-info{padding:9px 10px 11px}
+    .view-tab{padding:9px 12px;font-size:13px}
+  }
 </style>
 </head>
 <body>
@@ -266,6 +316,7 @@
   <div class="view-tab" data-view="catalog">Catálogo</div>
   <div class="view-tab" data-view="accounts">Contas</div>
   <div class="view-tab" data-view="wardrobe">Guarda-Roupa</div>
+  <div class="view-tab" data-view="market">Mercado</div>
 </div>
 
 <main>
@@ -359,6 +410,32 @@
       </div>
     </div>
   </div>
+
+  <div id="marketView" style="display:none">
+    <div class="mk-head">
+      <h2>Mercado — Feira Livre</h2>
+      <p id="mkIntro">Preços de referência da Feira Livre do Habbo BR (menor oferta e média de 30 dias, em créditos), convertidos para reais. Não são preços de venda do Vitor: clique num item pra perguntar disponibilidade e valor no WhatsApp.</p>
+    </div>
+    <div class="mk-controls">
+      <div class="mk-search"><span>🔍</span><input id="mkSearch" type="text" placeholder="Buscar no mercado pelo nome..."></div>
+      <div class="mk-row" id="mkTipoChips"><span class="mk-row-label">Tipo</span></div>
+      <div class="mk-row mk-row-scroll" id="mkCatChips"><span class="mk-row-label">Categoria</span></div>
+      <div class="mk-row">
+        <span class="mk-row-label">Cabide</span>
+        <span id="mkCabideChips" style="display:contents"></span>
+        <select id="mkSort" class="sort-select" style="margin-left:auto" aria-label="Ordenar mercado">
+          <option value="nome">Nome (A–Z)</option>
+          <option value="menor">Menor preço</option>
+          <option value="maior">Maior preço</option>
+          <option value="ofertas">Mais ofertas</option>
+        </select>
+      </div>
+    </div>
+    <div class="mk-erro" id="mkErro"><span id="mkErroTxt"></span><button id="mkRetry" type="button">Tentar de novo</button></div>
+    <div class="mk-status" id="mkStatus">Carregando itens do mercado…</div>
+    <div class="mk-grid" id="mkGrid"></div>
+    <button class="mk-mais" id="mkMais" type="button" style="display:none">Mostrar mais</button>
+  </div>
 </main>
 
 <footer id="footerNote">Catálogo de itens reais do VH Vendas Habbo BR (Immutable zkEVM) — Furni, Clothes, Pets, Tokens e Add-ons. Preços convertidos de ETH para reais por uma taxa fixa. Ordenado na mesma sequência de exibição do site original.</footer>
@@ -385,6 +462,14 @@
 
 <script type="module">
 const WHATSAPP_NUMBER = "5561991902826";
+/* =====================================================================
+   COTAÇÃO MOEDA/CRÉDITO -> R$  (usada só na aba Mercado / Feira Livre)
+   PROVISÓRIO: R$ 0,07 por moeda — referência do Flavin (100 moedas =
+   R$ 7,00 na página /habbo dele). NÃO é preço confirmado do Vitor:
+   confirmar com ele e ajustar AQUI, neste único lugar. Todo o resto do
+   código lê esta constante; não espalhar o número pelo código.
+   ===================================================================== */
+const MOEDA_BRL = 0.07; // R$ por moeda/crédito — PROVISÓRIO, confirmar com o Vitor
 const CAT_COLORS = {furni:"var(--cat-furni)",clothes:"var(--cat-clothes)",pets:"var(--cat-pets)",tokens:"var(--cat-tokens)",addons:"var(--cat-addons)"};
 const CAT_LABELS = {furni:"Furni",clothes:"Clothes",pets:"Pet",tokens:"Token",addons:"Add-on"};
 
@@ -1106,43 +1191,96 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
         skinColors.add((r << 16) | (g << 8) | bl);
       }
     }
+    // Pixel de pele = cor EXATA da paleta de pele da base (cor vizinha
+    // comia madeira/bege da peça, ex.: cabo da sombrinha). A mão que
+    // segura o item muda de
+    // posição em relação à base, então o fragmento aparece onde a base
+    // NÃO é pele (ex.: mão no travesseiro, mão no cabo da sombrinha) —
+    // por isso a marcação não exige pele na base. Quem decide remover é
+    // a análise de componente abaixo, pra não comer peça bege de verdade.
+    const skinMask = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++){
       const o = i * 4;
-      // Só descarta cor de pele onde a BASE também é pele (fragmento de
-      // rosto/pescoço); peça clara sobre fundo transparente é mantida.
-      const baseIsSkin = skinColors.has((b.data[o] << 16) | (b.data[o+1] << 8) | b.data[o+2]);
-      const isSkin = baseIsSkin && skinColors.has((a.data[o] << 16) | (a.data[o+1] << 8) | a.data[o+2]);
       const dist = Math.abs(a.data[o]-b.data[o]) + Math.abs(a.data[o+1]-b.data[o+1]) + Math.abs(a.data[o+2]-b.data[o+2]) + Math.abs(a.data[o+3]-b.data[o+3]);
-      // Alpha binarizado: pixel semitransparente de borda vira halo/dithering
-      // sujo sobre o fundo do tile, então só entra pixel bem opaco.
-      if (!isSkin && dist > 40 && a.data[o+3] >= 160){
+      // Limiar frouxo e alpha original preservado: o limiar antigo
+      // (dist>40, alpha>=160, alpha binarizado) comia borda, lente e
+      // detalhe semitransparente — faltava pixel na maioria das fotos.
+      if (dist > 12 && a.data[o+3] >= 24){
         mask[i] = 1;
         out.data[o] = a.data[o]; out.data[o+1] = a.data[o+1];
-        out.data[o+2] = a.data[o+2]; out.data[o+3] = 255;
+        out.data[o+2] = a.data[o+2]; out.data[o+3] = a.data[o+3];
+        if (skinColors.has((a.data[o] << 16) | (a.data[o+1] << 8) | a.data[o+2])){
+          skinMask[i] = 1;
+        }
       }
     }
-    // Remove pontinhos isolados (olho/queixo/mão que mudam com a peça): ficam
-    // os componentes grandes e os proporcionais ao maior (lentes dos óculos,
-    // par de sapatos, brincos), que são a peça em si.
-    const seen = new Uint8Array(W * H);
-    const comps = [];
-    for (let i = 0; i < W * H; i++){
-      if (!mask[i] || seen[i]) continue;
-      const comp = [i]; seen[i] = 1;
-      for (let k = 0; k < comp.length; k++){
-        const p = comp[k], x = p % W, y = (p / W) | 0;
-        if (x > 0 && mask[p-1] && !seen[p-1]){ seen[p-1] = 1; comp.push(p-1); }
-        if (x < W-1 && mask[p+1] && !seen[p+1]){ seen[p+1] = 1; comp.push(p+1); }
-        if (y > 0 && mask[p-W] && !seen[p-W]){ seen[p-W] = 1; comp.push(p-W); }
-        if (y < H-1 && mask[p+W] && !seen[p+W]){ seen[p+W] = 1; comp.push(p+W); }
+    const findComps = ()=>{
+      const seen = new Uint8Array(W * H);
+      const comps = [];
+      for (let i = 0; i < W * H; i++){
+        if (!mask[i] || seen[i]) continue;
+        const comp = [i]; seen[i] = 1;
+        for (let k = 0; k < comp.length; k++){
+          const p = comp[k], x = p % W, y = (p / W) | 0;
+          if (x > 0 && mask[p-1] && !seen[p-1]){ seen[p-1] = 1; comp.push(p-1); }
+          if (x < W-1 && mask[p+1] && !seen[p+1]){ seen[p+1] = 1; comp.push(p+1); }
+          if (y > 0 && mask[p-W] && !seen[p-W]){ seen[p-W] = 1; comp.push(p-W); }
+          if (y < H-1 && mask[p+W] && !seen[p+W]){ seen[p+W] = 1; comp.push(p+W); }
+        }
+        comps.push(comp);
       }
-      comps.push(comp);
-    }
-    const largest = comps.reduce((m,c)=>Math.max(m,c.length), 0);
+      return comps;
+    };
+    const erase = (p)=>{ mask[p] = 0; out.data[p*4+3] = 0; };
+    // Fragmentos do personagem, cirúrgico por componente:
+    // - componente quase todo pele (>=85%): fragmento solto do corpo,
+    //   sai inteiro (inclui contorno/sombra dele);
+    // - componente desconectado da peça principal e com muita pele
+    //   (>=45% e bem menor que a peça): mão/orelha/manga solta, sai inteiro;
+    // - pele minoria dentro da peça (<60%): sai só o pixel de pele
+    //   (mão encostada no item), o resto da peça fica intacto;
+    // - componente majoritariamente tom de pele (60-85%): é a própria
+    //   peça bege/clara, preserva tudo pra não voltar a faltar pixel.
+    const removedSkin = new Uint8Array(W * H);
+    const comps = findComps();
+    const largest = comps.reduce((m, c)=> Math.max(m, c.length), 0);
     for (const comp of comps){
-      if (comp.length < 30 && comp.length < largest * 0.08){
-        for (const p of comp) out.data[p*4+3] = 0;
+      let skin = 0;
+      for (const p of comp) if (skinMask[p]) skin++;
+      if (!skin) continue;
+      const frac = skin / comp.length;
+      if (frac >= 0.85 || (frac >= 0.45 && comp.length * 5 < largest)){
+        for (const p of comp){ if (skinMask[p]) removedSkin[p] = 1; erase(p); }
+      }else if (frac < 0.6){
+        for (const p of comp) if (skinMask[p]){ removedSkin[p] = 1; erase(p); }
       }
+    }
+    // Limpeza pós-remoção: ruído de 1-3px sai (componente pequeno de
+    // verdade — brilho, botão, fivela — fica) e o contorno/sombra que
+    // sobra ao redor da pele removida sai se for um resíduo pequeno
+    // encostado nela. Detalhe da peça longe da pele removida não é tocado.
+    const rest = findComps();
+    const largestRest = rest.reduce((m, c)=> Math.max(m, c.length), 0);
+    for (const comp of rest){
+      if (comp.length < 4){
+        for (const p of comp) erase(p);
+        continue;
+      }
+      if (comp.length > 56 || comp.length >= largestRest * 0.05) continue;
+      let touchesRemoved = false;
+      for (const p of comp){
+        const x = p % W, y = (p / W) | 0;
+        for (let dy = -1; dy <= 1 && !touchesRemoved; dy++){
+          for (let dx = -1; dx <= 1; dx++){
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < W && ny >= 0 && ny < H && removedSkin[ny * W + nx]){
+              touchesRemoved = true; break;
+            }
+          }
+        }
+        if (touchesRemoved) break;
+      }
+      if (touchesRemoved) for (const p of comp) erase(p);
     }
     ctx.clearRect(0, 0, W, H);
     ctx.putImageData(out, 0, 0);
@@ -1162,31 +1300,20 @@ async function wrPieceOnlyDataUrl(url, baseUrl){
     }
     const bw = maxX - minX + 1, bh = maxY - minY + 1;
     // Canvas de 64x64 = tamanho exibido da peça no tile de 80px (padrão
-    // Flavin). Nearest-neighbor sempre, sem suavização: pixel art nítida,
-    // sem borrão de upscale. Normalização: a peça cabe na caixa de 64px,
-    // centrada; peça pequena é ampliada até ocupá-la bem (teto 8x), nunca
-    // vaza nem fica minúscula.
+    // Flavin), peça flutuando centrada na caixa de 60px, sem contorno.
     const tile = document.createElement('canvas'); tile.width = 64; tile.height = 64;
     const tctx = tile.getContext('2d');
     // Teto 3.5x: peça minúscula (brinco, piercing) ampliada até 8x virava
-    // um borrão de pixels gigantes. 62px de caixa deixa 1px pro contorno.
-    const scale = Math.min(62 / bw, 62 / bh, 3.5);
-    tctx.imageSmoothingEnabled = false;
+    // um borrão de pixels gigantes. Caixa de 60px no canvas de 64 deixa
+    // respiro em volta: a peça cabe inteira no tile de 80px, sem encostar
+    // na borda nem cortar (Extras largos/altos inclusive). Sem contorno.
+    const scale = Math.min(60 / bw, 60 / bh, 3.5);
+    // Redução com suavização (média de área) pra não descartar coluna/
+    // linha de pixel; ampliação nearest pra pixel art continuar nítida.
+    tctx.imageSmoothingEnabled = scale < 1;
+    if (scale < 1) tctx.imageSmoothingQuality = 'high';
     const dw = Math.max(1, Math.round(bw * scale)), dh = Math.max(1, Math.round(bh * scale));
     const dx = Math.round((64-dw)/2), dy = Math.round((64-dh)/2);
-    // Contorno claro ao redor da peça: armação preta de óculos e peça
-    // escura somiam no fundo escuro do tile. Silhueta clara deslocada
-    // 1px em todas as direções, peça por cima.
-    const sil = document.createElement('canvas'); sil.width = dw; sil.height = dh;
-    const sctx = sil.getContext('2d');
-    sctx.imageSmoothingEnabled = false;
-    sctx.drawImage(cv, minX, minY, bw, bh, 0, 0, dw, dh);
-    sctx.globalCompositeOperation = 'source-in';
-    sctx.fillStyle = 'rgba(219,231,245,.9)';
-    sctx.fillRect(0, 0, dw, dh);
-    for (const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]]){
-      tctx.drawImage(sil, dx+ox, dy+oy);
-    }
     tctx.drawImage(cv, minX, minY, bw, bh, dx, dy, dw, dh);
     return tile.toDataURL('image/png');
   })();
@@ -1246,7 +1373,9 @@ async function wrFaceOnlyDataUrl(url){
   return promise;
 }
 async function wrPaintPieceTiles(grid){
-  const tiles = [...grid.querySelectorAll('.wr-piece-tile[data-piece-url],.wr-piece-tile[data-face-url]')];
+  // Só os tiles sem célula no atlas (id ausente do índice ou atlas que
+  // falhou e foi convertido): os de atlas já vêm prontos do servidor.
+  const tiles = [...grid.querySelectorAll('.wr-piece-tile[data-piece-url]:not([data-atlas]),.wr-piece-tile[data-face-url]:not([data-atlas])')];
   let next = 0;
   async function worker(){
     while (next < tiles.length){
@@ -1513,6 +1642,57 @@ function wrDefaultFigure(gender){
   return fig;
 }
 
+// Tiles pré-gerados (atlas por subcategoria+gênero em tiles/): índice
+// carregado uma vez por sessão; cada atlas só desce quando a subcategoria
+// abre. Se o índice/atlas falhar, o recorte no navegador (wrPaintPieceTiles)
+// continua sendo o caminho — nunca tile em branco.
+// O atlas é publicado como texto base64 (tiles/<arquivo>.b64, ex.:
+// hr-M.webp.b64) porque o push pro GitHub aqui só aceita UTF-8; o
+// index.json continua apontando pro nome original (hr-M.webp) e o
+// navegador decodifica pra Blob URL. Cache por atlas: provador e
+// mercado dividem a mesma decodificação na sessão.
+let WR_TILES_INDEX = null;
+let wrTilesIndexPromise = null;
+let wrGridGen = 0;
+const wrAtlasUrlCache = new Map(); // arquivo -> Promise<Blob URL>
+const wrAtlasUrlPronta = new Map(); // arquivo -> Blob URL já decodificada
+function loadWrTilesIndex(){
+  if (!wrTilesIndexPromise){
+    wrTilesIndexPromise = fetch('tiles/index.json', {cache:'no-cache'})
+      .then(r=>{ if (!r.ok) throw new Error('tiles/index.json '+r.status); return r.json(); })
+      .then(j=>{ WR_TILES_INDEX = j; return j; })
+      .catch(()=>{ WR_TILES_INDEX = null; return null; });
+  }
+  return wrTilesIndexPromise;
+}
+function wrAtlasUrl(atlasMeta){
+  if (!atlasMeta || !atlasMeta.arquivo) return Promise.reject(new Error('atlas sem arquivo'));
+  const chave = atlasMeta.arquivo;
+  if (!wrAtlasUrlCache.has(chave)){
+    const tipo = chave.endsWith('.png') ? 'image/png' : 'image/webp';
+    const p = fetch(`tiles/${chave}.b64?v=${atlasMeta.hash || ''}`)
+      .then(r=>{ if (!r.ok) throw new Error(`tiles/${chave}.b64 `+r.status); return r.text(); })
+      .then(txt=>{
+        const bin = atob(txt.replace(/\s+/g, ''));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([bytes], {type: tipo}));
+        wrAtlasUrlPronta.set(chave, url);
+        return url;
+      })
+      .catch(e=>{ wrAtlasUrlCache.delete(chave); throw e; });
+    wrAtlasUrlCache.set(chave, p);
+  }
+  return wrAtlasUrlCache.get(chave);
+}
+function wrTilesGrupo(){
+  if (!WR_TILES_INDEX || !WR_TILES_INDEX.grupos) return null;
+  const grupo = WR_TILES_INDEX.grupos[wrType+'-'+wrState.gender];
+  if (!grupo || !grupo.tiles) return null;
+  const atlas = grupo.atlas && WR_TILES_INDEX.atlases
+    ? WR_TILES_INDEX.atlases[grupo.atlas] : null;
+  return {grupo, atlas};
+}
 async function loadWardrobeData(){
   if (WARDROBE) return WARDROBE;
   if (!wrLoadPromise){
@@ -1705,6 +1885,9 @@ function renderWrSwatches(resetScroll){
     return;
   }
   const current = wrState.figure[wrType];
+  const tilesIdx = wrTilesGrupo();
+  const vaziosIdx = new Set(tilesIdx && tilesIdx.grupo.vazios ? tilesIdx.grupo.vazios : []);
+  const celulaIdx = id => tilesIdx ? tilesIdx.grupo.tiles[String(id)] : null;
   const base = {...wrState.figure};
   delete base[wrType];
   // Ao escolher o rosto, esconde cabelo/chapéu/acessório de cabeça na miniatura (senão cobrem o
@@ -1724,7 +1907,14 @@ function renderWrSwatches(resetScroll){
       // pintado em canvas com máscara na cabeça (wrFaceOnlyDataUrl) — só a
       // cabeça, sem pescoço/ombros/tronco.
       const url = wrFigureUrl({hd: {id:s.id, colors: wrDefaultColors('hd', s)}}, wrState.gender, 'l', 2);
-      tiles.push(`<div class="wr-swatch wr-piece-tile wr-loading${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-face-url="${url}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}</div>`);
+      const cel = celulaIdx(s.id);
+      if (vaziosIdx.has(s.id)){
+        tiles.push(`<div class="wr-swatch wr-piece-tile wr-empty${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}<span class="wr-empty-label">${wrItemLabel(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span></div>`);
+      }else if (cel){
+        tiles.push(`<div class="wr-swatch wr-piece-tile wr-loading${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-atlas="1" data-atlas-cell="${cel[0]},${cel[1]}" data-face-url="${url}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px"><span class="wr-atlas-tile" style="background-position:-${cel[0]}px -${cel[1]}px"></span>${wrCabideIcon(wrCabideOf(s))}</div>`);
+      }else{
+        tiles.push(`<div class="wr-swatch wr-piece-tile wr-loading${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-face-url="${url}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}</div>`);
+      }
       continue;
     }
     // Só a peça, sem boneco: figure só com esse tipo e máscara por diferença
@@ -1748,10 +1938,68 @@ function renderWrSwatches(resetScroll){
     const url = wrFigureUrl(pieceFig, wrState.gender, 'l', dir);
     const baseUrl = wrFigureUrl(baseFig, wrState.gender, 'l', dir);
     const precoTile = '';
-    tiles.push(`<div class="wr-swatch wr-piece-tile wr-loading${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-piece-url="${url}" data-base-url="${baseUrl}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}${precoTile}</div>`);
+    const cel = celulaIdx(s.id);
+    if (vaziosIdx.has(s.id)){
+      tiles.push(`<div class="wr-swatch wr-piece-tile wr-empty${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}<span class="wr-empty-label">${wrItemLabel(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>${precoTile}</div>`);
+    }else if (cel){
+      tiles.push(`<div class="wr-swatch wr-piece-tile wr-loading${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-atlas="1" data-atlas-cell="${cel[0]},${cel[1]}" data-piece-url="${url}" data-base-url="${baseUrl}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px"><span class="wr-atlas-tile" style="background-position:-${cel[0]}px -${cel[1]}px"></span>${wrCabideIcon(wrCabideOf(s))}${precoTile}</div>`);
+    }else{
+      tiles.push(`<div class="wr-swatch wr-piece-tile wr-loading${current && current.id===s.id?' selected':''}" data-id="${s.id}" data-piece-url="${url}" data-base-url="${baseUrl}" data-label="${wrItemLabel(s).replace(/"/g,'&quot;')}" title="${wrItemLabel(s)} — ${WR_CABIDES[wrCabideOf(s)].label}" style="width:${WR_TILE_W}px;height:${WR_TILE_W}px">${wrCabideIcon(wrCabideOf(s))}${precoTile}</div>`);
+    }
   }
   grid.innerHTML = tiles.join('');
   if (resetScroll) grid.scrollTop = 0;
+  // Atlas da subcategoria aberta: URL/tamanho uma vez na grade (variáveis
+  // CSS), span 64x64 centrado em cada tile. Limpa as variáveis antes p/
+  // não mostrar célula do atlas anterior enquanto o novo carrega.
+  grid.style.removeProperty('--wr-atlas-img');
+  grid.style.removeProperty('--wr-atlas-w');
+  grid.style.removeProperty('--wr-atlas-h');
+  const atlasTiles = [...grid.querySelectorAll('.wr-piece-tile[data-atlas]')];
+  // Dedup visual por célula (duplicados dividem a célula no atlas): mantém
+  // o primeiro na ordem da grade; se o selecionado for duplicado, ele fica
+  // visível e o primeiro do grupo é que some. Vazios fora do dedup.
+  const celulaVista = new Map();
+  for (const el of atlasTiles){
+    const chave = el.dataset.atlasCell;
+    const anterior = celulaVista.get(chave);
+    if (!anterior){ celulaVista.set(chave, el); continue; }
+    if (el.classList.contains('selected') && !anterior.classList.contains('selected')){
+      anterior.style.display = 'none';
+      anterior.dataset.duplicate = '1';
+      celulaVista.set(chave, el);
+    }else{
+      el.style.display = 'none';
+      el.dataset.duplicate = '1';
+    }
+  }
+  if (atlasTiles.length && tilesIdx && tilesIdx.atlas){
+    const gen = ++wrGridGen;
+    const atlasMeta = tilesIdx.atlas;
+    const falhar = ()=>{
+      if (gen !== wrGridGen || !grid.isConnected) return;
+      // Atlas falhou: converte p/ o recorte no navegador, sem buraco branco.
+      atlasTiles.forEach(el=>{
+        el.removeAttribute('data-atlas');
+        el.querySelectorAll('.wr-atlas-tile').forEach(n=>n.remove());
+        el.classList.add('wr-loading');
+        if (el.dataset.duplicate){ el.style.display = ''; delete el.dataset.duplicate; }
+      });
+      wrPaintPieceTiles(grid);
+    };
+    wrAtlasUrl(atlasMeta).then(url=>{
+      const img = new Image();
+      img.onload = ()=>{
+        if (gen !== wrGridGen || !grid.isConnected) return;
+        grid.style.setProperty('--wr-atlas-img', `url("${url}")`);
+        grid.style.setProperty('--wr-atlas-w', atlasMeta.largura+'px');
+        grid.style.setProperty('--wr-atlas-h', atlasMeta.altura+'px');
+        atlasTiles.forEach(el=>el.classList.remove('wr-loading'));
+      };
+      img.onerror = falhar;
+      img.src = url;
+    }).catch(falhar);
+  }
   grid.querySelectorAll('.wr-swatch[data-id]').forEach(el=>{
     el.addEventListener('click', ()=>{
       const id = +el.dataset.id;
@@ -1789,7 +2037,7 @@ async function loadWrClassifFeira(){
   }
 }
 async function initWardrobe(){
-  await loadWardrobeData();
+  await Promise.all([loadWardrobeData(), loadWrTilesIndex()]);
   await loadWardrobePrices();
   await loadWrClassifFeira();
   if (!wrInited){
@@ -1878,6 +2126,461 @@ document.getElementById('wrShareBtn').addEventListener('click', async ()=>{
 });
 /* ===================== fim Guarda-Roupa ===================== */
 
+/* ===================== Mercado: Feira Livre (referência) =====================
+   Base estilo mercado do Flavin, catálogo COMPLETO da feira (18 mil+ itens):
+   - Itens: mercado-itens.json (gerado por scripts/gerar-mercado-itens.py do
+     furnidata_json oficial BR: todos os mobis de chão/parede + visuais,
+     deduplicado por classname, variantes de cor incluídas como na feira).
+     Foto do visual sai dos tiles pré-gerados (peça representativa); foto do
+     mobi vem do render público do furni.info por classname, com fallback
+     "sem foto" se não existir. Se o JSON falhar, cai pro catálogo antigo
+     (classificacao.json × wardrobe.json, só visuais).
+   - Preço: API pública oficial da Feira Livre BR (a mesma do provador),
+     POST /api/public/marketplace/stats/batch em lotes de 20 (mobis de chão
+     e visuais em roomItems, itens de parede em wallItems). A API não lista
+     a feira inteira, só consulta classnames — por isso a lista vem do
+     furnidata e o preço é consultado só dos cards exibidos.
+   - Performance: nada é buscado ao abrir o site; ao abrir a aba, só os
+     primeiros cards exibidos (MK_PAGE) têm preço buscado, em lotes de 20
+     com pausa entre lotes. "Mostrar mais"/busca/categoria ampliam o conjunto
+     carregado. Cache em memória + localStorage com TTL curto. Ordenação por
+     preço/ofertas vale DENTRO do que já foi carregado (limitação assumida e
+     avisada na tela), não sobre o mercado inteiro.
+   - O preço exibido é referência da feira, NÃO preço do Vitor. A conversão
+     pra R$ usa MOEDA_BRL (topo do script, provisório).
+   - Se a API falhar (inclusive 429/463), os cards aparecem sem preço
+     ("sem preço agora") com botão de tentar de novo. Nunca inventar preço. */
+const MK_PAGE = 60;
+const MK_TTL_MS = 10 * 60 * 1000;
+const MK_CACHE_KEY = 'shnft_mercado_precos_v1';
+const MK_CABIDES = ['amarelo', 'vermelho', 'azul', 'nft'];
+const MK_CABIDE_IDX = ['amarelo', 'vermelho', 'azul', 'nft', 'sem-cabide'];
+const MK_TIPOS = ['mobi', 'parede', 'visual'];
+// Peça representativa do conjunto: tronco/cabeça primeiro (foto mais
+// reconhecível), acessórios por último.
+const MK_TIPO_PRIORIDADE = ['ch','cc','ha','hr','lg','ca','he','sh','fa','ea','wa','hd','mc','pt','cp'];
+let mkItems = [];
+let mkInited = false;
+let mkState = { q:'', tipo:'todos', categoria:'todas', cabide:'todos', sort:'nome', shown:MK_PAGE };
+const mkPrecos = new Map(); // classname -> {menor, media, ofertas, ts}
+const mkFalhas = new Set(); // classnames cuja última busca falhou (sem retry automático)
+let mkFetching = false;
+let mkFetchAgain = false;
+let mkErroApi = null;
+
+function mkEsc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function mkNorm(s){
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+}
+function mkTileFor(tipo, gender, id){
+  if (!WR_TILES_INDEX || !WR_TILES_INDEX.grupos) return null;
+  const tentativas = gender === 'M' || gender === 'F' ? [gender] : ['M','F','U'];
+  for (const g of tentativas){
+    const grupo = WR_TILES_INDEX.grupos[tipo + '-' + g];
+    if (!grupo || !grupo.tiles) continue;
+    if (grupo.vazios && grupo.vazios.includes(id)) continue;
+    const cel = grupo.tiles[String(id)];
+    if (!cel) continue;
+    const atlas = grupo.atlas && WR_TILES_INDEX.atlases ? WR_TILES_INDEX.atlases[grupo.atlas] : null;
+    if (atlas) return { atlas, x: cel[0], y: cel[1] };
+  }
+  return null;
+}
+// Catálogo completo: mercado-itens.json (arrays compactos do furnidata BR).
+function mkBuildItems(data){
+  const cats = data.categorias || [];
+  mkItems = (data.itens || []).map(linha => {
+    const [classname, nome, catIdx, tipoIdx, cabideIdx, negociavel, tileRep] = linha;
+    let tile = null;
+    if (tileRep){
+      const [tipo, id, genero] = tileRep.split(':');
+      tile = mkTileFor(tipo, genero, parseInt(id, 10));
+    }
+    return {
+      classname, nome,
+      categoria: (cats[catIdx] || [])[1] || 'Outros',
+      tipo: MK_TIPOS[tipoIdx] || 'mobi',
+      cabide: MK_CABIDE_IDX[cabideIdx] || 'amarelo',
+      negociavel: !!negociavel,
+      busca: mkNorm(nome + ' ' + classname),
+      tile
+    };
+  });
+}
+function mkBuildItemsFallback(){
+  const porTipoId = new Map();
+  const porId = new Map();
+  for (const [tipo, info] of Object.entries(WARDROBE.settypes)){
+    for (const s of info.sets){
+      if (!porTipoId.has(tipo + ':' + s.id)) porTipoId.set(tipo + ':' + s.id, s);
+      if (!porId.has(s.id)) porId.set(s.id, s);
+    }
+  }
+  const porClass = new Map();
+  for (const [idStr, c] of Object.entries(WR_CLASSIF.sets)){
+    if (!c.classname || !MK_CABIDES.includes(c.cabide)) continue;
+    const id = parseInt(idStr, 10);
+    const set = porTipoId.get(c.tipo + ':' + id) || porId.get(id) || null;
+    if (!porClass.has(c.classname)){
+      porClass.set(c.classname, { classname:c.classname, cabide:c.cabide, tipos:new Set(), pecas:[] });
+    }
+    const item = porClass.get(c.classname);
+    item.tipos.add(c.tipo);
+    item.pecas.push({ id, tipo:c.tipo, gender:set ? set.g : 'U', nome:set && set.n ? set.n.trim() : '' });
+  }
+  mkItems = [...porClass.values()].map(item=>{
+    // Nome: o mais frequente entre as peças do conjunto.
+    const nomes = new Map();
+    for (const p of item.pecas) if (p.nome) nomes.set(p.nome, (nomes.get(p.nome) || 0) + 1);
+    const nome = [...nomes.entries()].sort((a,b)=> b[1] - a[1] || a[0].localeCompare(b[0],'pt-BR'))[0]?.[0]
+      || item.classname;
+    const rep = item.pecas.slice().sort((a,b)=>{
+      const ta = mkTileFor(a.tipo, a.gender, a.id) ? 0 : 1;
+      const tb = mkTileFor(b.tipo, b.gender, b.id) ? 0 : 1;
+      if (ta !== tb) return ta - tb;
+      const pa = MK_TIPO_PRIORIDADE.indexOf(a.tipo), pb = MK_TIPO_PRIORIDADE.indexOf(b.tipo);
+      if (pa !== pb) return pa - pb;
+      const ga = a.gender === 'U' ? 0 : a.gender === 'M' ? 1 : 2;
+      const gb = b.gender === 'U' ? 0 : b.gender === 'M' ? 1 : 2;
+      return ga - gb || a.id - b.id;
+    })[0];
+    return {
+      classname: item.classname,
+      cabide: item.cabide,
+      tipo: 'visual',
+      categoria: TYPE_LABELS[rep.tipo] || rep.tipo,
+      negociavel: true,
+      nome,
+      busca: mkNorm(nome + ' ' + item.classname),
+      tile: mkTileFor(rep.tipo, rep.gender, rep.id)
+    };
+  }).sort((a,b)=> a.nome.localeCompare(b.nome, 'pt-BR') || a.classname.localeCompare(b.classname));
+}
+function mkLoadCache(){
+  try{
+    const salvo = JSON.parse(localStorage.getItem(MK_CACHE_KEY) || 'null');
+    if (!salvo || typeof salvo !== 'object') return;
+    const agora = Date.now();
+    for (const [classname, p] of Object.entries(salvo)){
+      if (p && agora - (p.ts || 0) < MK_TTL_MS) mkPrecos.set(classname, p);
+    }
+  }catch(e){}
+}
+function mkSaveCache(){
+  try{
+    const obj = {};
+    for (const [classname, p] of mkPrecos) obj[classname] = p;
+    localStorage.setItem(MK_CACHE_KEY, JSON.stringify(obj));
+  }catch(e){}
+}
+function mkFiltered(){
+  const q = mkNorm(mkState.q);
+  return mkItems.filter(item =>
+    (mkState.tipo === 'todos' || item.tipo === mkState.tipo) &&
+    (mkState.categoria === 'todas' || item.categoria === mkState.categoria) &&
+    (mkState.cabide === 'todos' || item.cabide === mkState.cabide) &&
+    (!q || q.split(/\s+/).every(parte => item.busca.includes(parte)))
+  );
+}
+// Conjunto carregado = primeiros `shown` do filtro (ordem por nome). A
+// ordenação escolhida reorganiza só esse conjunto — ver limitação no topo.
+function mkLoadedItems(){
+  return mkFiltered().slice(0, mkState.shown);
+}
+function mkPrecoDe(item){
+  return mkPrecos.get(item.classname) || null;
+}
+function mkSortLoaded(items){
+  const arr = items.slice();
+  const valor = item => {
+    const p = mkPrecoDe(item);
+    return p && p.menor != null ? p.menor : (p && p.media != null ? p.media : null);
+  };
+  if (mkState.sort === 'menor' || mkState.sort === 'maior'){
+    const dir = mkState.sort === 'menor' ? 1 : -1;
+    arr.sort((a,b)=>{
+      const va = valor(a), vb = valor(b);
+      if (va == null && vb == null) return a.nome.localeCompare(b.nome,'pt-BR');
+      if (va == null) return 1; // sem preço vai pro fim, nas duas direções
+      if (vb == null) return -1;
+      return dir * (va - vb) || a.nome.localeCompare(b.nome,'pt-BR');
+    });
+  }else if (mkState.sort === 'ofertas'){
+    arr.sort((a,b)=>{
+      const pa = mkPrecoDe(a), pb = mkPrecoDe(b);
+      const oa = pa && pa.ofertas != null ? pa.ofertas : -1;
+      const ob = pb && pb.ofertas != null ? pb.ofertas : -1;
+      return ob - oa || a.nome.localeCompare(b.nome,'pt-BR');
+    });
+  }
+  return arr;
+}
+function mkWaLink(item){
+  const p = mkPrecoDe(item);
+  let ref = 'ainda não tenho a referência de preço da feira dele';
+  if (p && p.menor != null){
+    ref = `referência da Feira Livre: ${p.menor.toLocaleString('pt-BR')} créditos (≈ ${fmtBRL(p.menor * MOEDA_BRL)})`;
+  }else if (p && p.media != null){
+    ref = `referência da Feira Livre (média 30 dias): ${p.media.toLocaleString('pt-BR')} créditos (≈ ${fmtBRL(p.media * MOEDA_BRL)})`;
+  }
+  const msg = `Olá! Vi o item "${item.nome}" (${item.classname}) na aba Mercado do site — ${ref}. Você tem disponível? Qual o seu preço?`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+}
+function mkCardHtml(item){
+  const p = mkPrecoDe(item);
+  let foto;
+  if (item.tile){
+    const escala = 96 / 64; // célula do atlas é 64px; card mostra 96px
+    const a = item.tile.atlas;
+    // Atlas vem em .b64 e vira Blob URL (wrAtlasUrl, cache por atlas);
+    // se já decodificado nesta sessão, entra direto no HTML, senão
+    // mkApplyAtlas preenche depois do render.
+    const pronta = wrAtlasUrlPronta.get(a.arquivo);
+    foto = `<span class="mk-tile" data-mk-atlas="${mkEsc(a.arquivo)}" data-mk-atlas-hash="${mkEsc(a.hash || '')}" style="width:96px;height:96px;${pronta ? `background-image:url('${pronta}');` : ''}background-size:${Math.round(a.largura*escala)}px ${Math.round(a.altura*escala)}px;background-position:-${Math.round(item.tile.x*escala)}px -${Math.round(item.tile.y*escala)}px"></span>`;
+  }else{
+    // Mobi/parede (e visual sem tile): render público do furni.info por
+    // classname, carregado só quando o card aparece; se não existir (404),
+    // some e fica o "sem foto" atrás. Não pré-geramos 18 mil imagens.
+    foto = `<span class="mk-sem-foto">sem foto<br>no catálogo</span>` +
+      `<img class="mk-foto" loading="lazy" alt="" src="https://api.furni.info/v1/render/furni/${encodeURIComponent(item.classname)}.png" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" style="position:absolute">`;
+  }
+  let preco;
+  if (p && p.menor != null){
+    const sub = [];
+    if (p.media != null) sub.push(`média 30d: ${p.media.toLocaleString('pt-BR')}c`);
+    sub.push(p.ofertas === 1 ? '1 oferta na feira' : `${(p.ofertas || 0).toLocaleString('pt-BR')} ofertas na feira`);
+    preco = `<div class="mk-price">${p.menor.toLocaleString('pt-BR')} <span>créditos</span></div>
+      <div class="mk-brl">≈ ${fmtBRL(p.menor * MOEDA_BRL)}</div>
+      <div class="mk-sub">${sub.join(' · ')}</div>`;
+  }else if (p && p.media != null){
+    preco = `<div class="mk-sem-preco">Sem oferta na feira agora</div>
+      <div class="mk-sub">média 30d: ${p.media.toLocaleString('pt-BR')}c (≈ ${fmtBRL(p.media * MOEDA_BRL)})</div>`;
+  }else if (p){
+    preco = `<div class="mk-sem-preco">Sem ofertas na feira agora</div><div class="mk-sub">sem vendas nos últimos 30 dias</div>`;
+  }else if (mkFalhas.has(item.classname)){
+    preco = `<div class="mk-sem-preco">Sem preço agora</div><div class="mk-sub">a feira não respondeu — tente de novo acima</div>`;
+  }else{
+    preco = `<div class="mk-sem-preco">Buscando preço…</div><div class="mk-sub"></div>`;
+  }
+  const tipoLabel = { mobi:'Mobi', parede:'Parede', visual:'Visual' }[item.tipo] || item.tipo;
+  const cabideLabel = (WR_CABIDES[item.cabide] || {}).label || item.cabide;
+  return `<a class="mk-card" href="${mkWaLink(item)}" target="_blank" rel="noopener" title="Perguntar no WhatsApp sobre ${mkEsc(item.nome)}">
+    <div class="mk-imgwrap">${foto}${item.tipo === 'visual' || item.cabide === 'nft' ? wrCabideIcon(item.cabide) : ''}</div>
+    <div class="mk-info">
+      <div class="mk-name">${mkEsc(item.nome)}</div>
+      <div class="mk-meta">${mkEsc(tipoLabel)} · ${mkEsc(item.categoria)} · ${mkEsc(cabideLabel)}${item.negociavel ? '' : ' · não negociável'}</div>
+      ${preco}
+      <div class="mk-buy">Perguntar no WhatsApp</div>
+    </div>
+  </a>`;
+}
+function mkRenderStatus(){
+  const filtrados = mkFiltered();
+  const carregados = Math.min(mkState.shown, filtrados.length);
+  const comPreco = mkLoadedItems().filter(i => mkPrecoDe(i)).length;
+  let txt = `Mostrando ${carregados.toLocaleString('pt-BR')} de ${filtrados.length.toLocaleString('pt-BR')} itens` +
+    (filtrados.length !== mkItems.length ? ` (feira com ${mkItems.length.toLocaleString('pt-BR')} itens no catálogo)` : '') +
+    `. Preço buscado só dos itens exibidos (${comPreco.toLocaleString('pt-BR')} já consultados).`;
+  if (mkState.sort !== 'nome'){
+    txt += ' Ordenação por preço/ofertas vale entre os itens já carregados — use busca, categoria ou "Mostrar mais" pra ampliar.';
+  }
+  if (mkFetching) txt += ' Buscando preços da feira…';
+  document.getElementById('mkStatus').textContent = txt;
+  const erro = document.getElementById('mkErro');
+  erro.classList.toggle('show', !!mkErroApi);
+  if (mkErroApi) document.getElementById('mkErroTxt').textContent = mkErroApi;
+  const mais = document.getElementById('mkMais');
+  mais.style.display = filtrados.length > mkState.shown ? '' : 'none';
+  mais.textContent = `Mostrar mais (${(filtrados.length - mkState.shown).toLocaleString('pt-BR')} restantes)`;
+}
+// Preenche o fundo dos cards cujo atlas (.b64) ainda não foi decodificado.
+// Um fetch por atlas distinto da página, reaproveitando o cache do
+// provador; se falhar, o card fica sem foto (como antes) e o resto anda.
+function mkApplyAtlas(grid){
+  const porArquivo = new Map();
+  for (const el of grid.querySelectorAll('.mk-tile[data-mk-atlas]')){
+    if (el.style.backgroundImage) continue;
+    const arquivo = el.dataset.mkAtlas;
+    if (!porArquivo.has(arquivo)) porArquivo.set(arquivo, []);
+    porArquivo.get(arquivo).push(el);
+  }
+  for (const [arquivo, els] of porArquivo){
+    wrAtlasUrl({arquivo, hash: els[0].dataset.mkAtlasHash})
+      .then(url=>{ els.forEach(el=>{ if (el.isConnected) el.style.backgroundImage = `url("${url}")`; }); })
+      .catch(()=>{});
+  }
+}
+function mkRenderGrid(){
+  const grid = document.getElementById('mkGrid');
+  const items = mkSortLoaded(mkLoadedItems());
+  grid.innerHTML = items.length
+    ? items.map(mkCardHtml).join('')
+    : '<div class="empty">Nenhum item encontrado com esses filtros.</div>';
+  mkApplyAtlas(grid);
+  mkRenderStatus();
+}
+async function mkEnsurePrecos(force){
+  if (mkFetching){ mkFetchAgain = true; return; }
+  const agora = Date.now();
+  const pendentes = mkLoadedItems().filter(item => {
+    const p = mkPrecoDe(item);
+    if (p && agora - (p.ts || 0) < MK_TTL_MS) return false;
+    if (!force && mkFalhas.has(item.classname)) return false;
+    return true;
+  });
+  if (!pendentes.length){ mkRenderStatus(); return; }
+  mkFetching = true;
+  mkRenderStatus();
+  let falhou = false;
+  try{
+    for (let i = 0; i < pendentes.length; i += 20){
+      const lote = pendentes.slice(i, i + 20);
+      const r = await fetch('https://www.habbo.com.br/api/public/marketplace/stats/batch', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          roomItems: lote.filter(x => x.tipo !== 'parede').map(x => x.classname),
+          wallItems: lote.filter(x => x.tipo === 'parede').map(x => x.classname)
+        })
+      });
+      if (!r.ok){
+        const e = new Error('feira HTTP ' + r.status); e.status = r.status; throw e;
+      }
+      const j = await r.json();
+      const retornados = new Set();
+      for (const d of [...(j.roomItemData || []), ...(j.wallItemData || [])]){
+        retornados.add(d.item);
+        // currentPrice/averagePrice 0 = sem oferta/sem venda, não é preço zero.
+        mkPrecos.set(d.item, {
+          menor: d.currentPrice > 0 ? +d.currentPrice : null,
+          media: d.averagePrice > 0 ? +d.averagePrice : null,
+          ofertas: d.currentOpenOffers != null ? +d.currentOpenOffers : null,
+          ts: Date.now()
+        });
+        mkFalhas.delete(d.item);
+      }
+      for (const item of lote){
+        if (!retornados.has(item.classname)){
+          mkPrecos.set(item.classname, { menor:null, media:null, ofertas:null, ts:Date.now() });
+          mkFalhas.delete(item.classname);
+        }
+      }
+      mkSaveCache();
+      mkRenderGrid();
+      if (i + 20 < pendentes.length) await new Promise(res => setTimeout(res, 350));
+    }
+    mkErroApi = null;
+  }catch(e){
+    falhou = true;
+    for (const item of pendentes){
+      if (!mkPrecoDe(item)) mkFalhas.add(item.classname);
+    }
+    mkErroApi = (e && (e.status === 429 || e.status === 463))
+      ? `A Feira Livre limitou as consultas agora (HTTP ${e.status}). Os itens aparecem sem preço — espere um pouco e toque em "Tentar de novo".`
+      : 'Não consegui buscar os preços da Feira Livre agora. Os itens aparecem sem preço, nada foi estimado — toque em "Tentar de novo".';
+  }finally{
+    mkFetching = false;
+    mkRenderGrid();
+    if (mkFetchAgain){
+      mkFetchAgain = false;
+      if (!falhou) mkEnsurePrecos(false);
+    }
+  }
+}
+function mkResetAndRender(){
+  mkState.shown = MK_PAGE;
+  mkRenderGrid();
+  mkEnsurePrecos(false);
+}
+function mkRenderChips(){
+  const conta = fn => mkItems.reduce((n, i) => n + (fn(i) ? 1 : 0), 0);
+  const chip = (attr, valor, rotulo, ativo, n) =>
+    `<button type="button" class="mk-chip${ativo ? ' active' : ''}" ${attr}="${mkEsc(valor)}">${mkEsc(rotulo)} <span class="mk-count">${n.toLocaleString('pt-BR')}</span></button>`;
+  const tipoWrap = document.getElementById('mkTipoChips');
+  const tipos = [['todos', 'Todos'], ['mobi', 'Mobis'], ['visual', 'Visuais'], ['parede', 'Parede']];
+  tipoWrap.innerHTML = '<span class="mk-row-label">Tipo</span>' +
+    tipos.map(([v, r]) => chip('data-mk-tipo', v, r, mkState.tipo === v,
+      v === 'todos' ? mkItems.length : conta(i => i.tipo === v))).join('');
+  tipoWrap.querySelectorAll('[data-mk-tipo]').forEach(el => el.addEventListener('click', () => {
+    mkState.tipo = el.dataset.mkTipo;
+    mkRenderChips();
+    mkResetAndRender();
+  }));
+  const catWrap = document.getElementById('mkCatChips');
+  const porCat = new Map();
+  for (const i of mkItems) porCat.set(i.categoria, (porCat.get(i.categoria) || 0) + 1);
+  const cats = [...porCat.entries()].sort((a, b) => b[1] - a[1]);
+  catWrap.innerHTML = '<span class="mk-row-label">Categoria</span>' +
+    chip('data-mk-cat', 'todas', 'Todas', mkState.categoria === 'todas', mkItems.length) +
+    cats.map(([c, n]) => chip('data-mk-cat', c, c, mkState.categoria === c, n)).join('');
+  catWrap.querySelectorAll('[data-mk-cat]').forEach(el => el.addEventListener('click', () => {
+    mkState.categoria = el.dataset.mkCat;
+    mkRenderChips();
+    mkResetAndRender();
+  }));
+  const cabWrap = document.getElementById('mkCabideChips');
+  const cabLabel = { todos:'Todos', amarelo:'Amarelo', vermelho:'Vermelho (raro)', azul:'Azul', nft:'NFT' };
+  cabWrap.innerHTML = ['todos', ...MK_CABIDES].map(c =>
+    chip('data-mk-cabide', c, cabLabel[c], mkState.cabide === c,
+      c === 'todos' ? mkItems.length : conta(i => i.cabide === c))).join('');
+  cabWrap.querySelectorAll('[data-mk-cabide]').forEach(el => el.addEventListener('click', () => {
+    mkState.cabide = el.dataset.mkCabide;
+    mkRenderChips();
+    mkResetAndRender();
+  }));
+}
+async function initMarket(){
+  if (mkInited){ mkRenderGrid(); mkEnsurePrecos(false); return; }
+  mkInited = true;
+  document.getElementById('mkIntro').textContent =
+    `Catálogo completo da Feira Livre do Habbo BR, com preços de referência ` +
+    `(menor oferta e média de 30 dias, em créditos) convertidos a ${fmtBRL(MOEDA_BRL)} por moeda. ` +
+    `Não são preços de venda do Vitor: clique num item pra perguntar disponibilidade e valor no WhatsApp.`;
+  try{
+    mkLoadCache();
+    await loadWrTilesIndex();
+    try{
+      const r = await fetch('mercado-itens.json');
+      if (!r.ok) throw new Error('mercado-itens.json HTTP ' + r.status);
+      mkBuildItems(await r.json());
+      if (!mkItems.length) throw new Error('mercado-itens.json vazio');
+    }catch(e){
+      // Reserva: catálogo antigo só de visuais, se o JSON completo faltar.
+      await Promise.all([loadWardrobeData(), loadWrClassifFeira()]);
+      if (!WARDROBE || !WR_CLASSIF) throw e;
+      mkBuildItemsFallback();
+    }
+  }catch(e){
+    document.getElementById('mkStatus').textContent =
+      'Não consegui carregar a lista de itens do mercado agora. Recarregue a página pra tentar de novo.';
+    mkInited = false;
+    return;
+  }
+  mkRenderChips();
+  mkRenderGrid();
+  mkEnsurePrecos(false);
+}
+document.getElementById('mkSearch').addEventListener('input', e => {
+  mkState.q = e.target.value;
+  mkResetAndRender();
+});
+document.getElementById('mkSort').addEventListener('change', e => {
+  mkState.sort = e.target.value;
+  mkRenderGrid();
+  mkEnsurePrecos(false);
+});
+document.getElementById('mkMais').addEventListener('click', () => {
+  mkState.shown += MK_PAGE;
+  mkRenderGrid();
+  mkEnsurePrecos(false);
+});
+document.getElementById('mkRetry').addEventListener('click', () => {
+  mkErroApi = null;
+  mkEnsurePrecos(true);
+});
+/* ===================== fim Mercado ===================== */
+
 document.getElementById('cartBtn').addEventListener('click', ()=>{
   document.getElementById('cartPanel').classList.add('show');
   document.getElementById('scrim').classList.add('show');
@@ -1915,13 +2618,17 @@ function setView(view){
   const isHome = view === 'home';
   const isWardrobe = view === 'wardrobe';
   const isAccounts = view === 'accounts';
+  const isMarket = view === 'market';
+  const isCatalog = view === 'catalog';
   document.getElementById('homeView').style.display = isHome ? '' : 'none';
-  document.getElementById('categoryFilters').style.display = (isHome || isWardrobe || isAccounts) ? 'none' : '';
-  document.getElementById('grid').style.display = (isHome || isWardrobe || isAccounts) ? 'none' : '';
+  document.getElementById('categoryFilters').style.display = isCatalog ? '' : 'none';
+  document.getElementById('grid').style.display = isCatalog ? '' : 'none';
   document.getElementById('accountsView').style.display = isAccounts ? '' : 'none';
   document.getElementById('wardrobeView').style.display = isWardrobe ? '' : 'none';
+  document.getElementById('marketView').style.display = isMarket ? '' : 'none';
   if (isWardrobe) initWardrobe();
   if (isAccounts) renderAccountsPage();
+  if (isMarket) initMarket();
 }
 document.querySelectorAll('.view-tab').forEach(tab=>{
   tab.addEventListener('click', ()=> setView(tab.dataset.view));
@@ -1934,8 +2641,11 @@ renderCart();
 loadCatalog();
 
 // Se a URL já vier com um visual compartilhado (?visual=...), abre direto na aba Guarda-Roupa.
+// ?aba=mercado abre direto na aba Mercado.
 if (new URLSearchParams(location.search).get('visual')){
   setView('wardrobe');
+}else if (new URLSearchParams(location.search).get('aba') === 'mercado'){
+  setView('market');
 }
 </script>
 </body>
